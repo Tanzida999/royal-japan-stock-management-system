@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import { Wallet, CreditCard, QrCode, Landmark, Users, Store, Truck, PackageCheck, Plane } from 'lucide-react';
 import { EMS_NUMBER, guessCarrier, rememberCarrier } from '@/lib/product-extras';
 import { CameraScan } from '@/components/CameraScan';
+import { SaleSourceFields } from '@/components/SaleSourceFields';
+import { activeSaleSourcesQuery, emptySourceChoice, sourceIssue, sourcePayload, type SourceChoice } from '@/lib/sale-sources';
 
 const CARRIER_CHIPS = [['Japan Post', 'JP Post 日本郵便'], ['Yamato', 'Yamato ヤマト'], ['Sagawa', 'Sagawa 佐川'], ['Other', 'Other']] as const;
 import { readExchangeCredit, clearExchangeCredit } from '@/components/ReturnsRepairs';
@@ -58,6 +60,9 @@ function Payment() {
   const [address, setAddress] = useState('');
   const [note, setNote] = useState('');
   const [carrierManual, setCarrierManual] = useState(false);
+  // how the customer found us (required once the sale_sources database update is applied)
+  const { data: sources } = useQuery(activeSaleSourcesQuery);
+  const [source, setSource] = useState<SourceChoice>(emptySourceChoice);
   // the carrier follows the tracking number unless staff picked one
   useEffect(() => {
     const n = tracking.replace(/[\s-]/g, '');
@@ -96,6 +101,8 @@ function Payment() {
   }
   if (!issue && online && cod && !fee) issue = 'Pick the COD shipping fee';
   if (!issue && payments.some((p) => p.method === 'Card' && !p.card)) issue = 'Credit card: pick the card machine (SMBC or KPay)';
+  const askSource = Boolean(sources?.available && sources.list.length);
+  if (!issue && askSource) issue = sourceIssue(source, sources!.list, lines.filter((l) => l.kind === 'phone').map((l) => l.id)) ?? '';
   // EMS numbers are usually EA123456789JP, but receipts from other post offices / countries differ: only block clearly broken input
   if (!issue && ems && tracking.trim() && !/^[A-Z0-9-]{8,40}$/.test(tracking.replace(/\s/g, '').toUpperCase())) issue = 'Check the EMS number (letters and numbers only, from the EMS receipt)';
 
@@ -152,9 +159,16 @@ function Payment() {
         _discount: cart.discount, _payments: payments,
         _customer: customer || null, _customer_name: name, _customer_phone: phone, _key: cart.key,
       };
-      let { data: r, error: e } = await db.rpc('complete_pos_sale', { ...args, _channel: channel, _shipping: shipping });
+      const missing = (x: { code?: string; message: string } | null) => Boolean(x && (x.code === 'PGRST202' || /function .*complete_pos_sale/i.test(x.message)));
+      let res = askSource
+        // same checkout + how the customer found us, in one transaction (complete_pos_sale_tracked)
+        ? await db.rpc('complete_pos_sale_tracked', { ...args, _channel: channel, _shipping: shipping, _source: sourcePayload(source) })
+        : null;
+      if (res && missing(res.error)) { console.warn('complete_pos_sale_tracked is not in the database yet: sale saved without the source'); res = null; }
+      res ??= await db.rpc('complete_pos_sale', { ...args, _channel: channel, _shipping: shipping });
+      let { data: r, error: e } = res;
       // Database not updated yet: in-store sales still work with the older checkout
-      if (e && (e.code === 'PGRST202' || /function .*complete_pos_sale/i.test(e.message))) {
+      if (missing(e)) {
         if (online) throw new Error('Online sales need the latest database update. Ask the owner to run the new SQL in Supabase.');
         ({ data: r, error: e } = await db.rpc('complete_pos_sale', args));
       }
@@ -167,6 +181,7 @@ function Payment() {
         r.note = cleanNote;
       }
       setNote('');
+      setSource(emptySourceChoice());
       if (useRegister.getState().shop === shopId && useRegister.getState().owner === me?.id) cart.completed(receiptView(r), r.share_token);
       await Promise.all(['register', 'stock', 'dashboard', 'sales-list', 'receipts', 'find-products', 'stock-check-products', 'shipments'].map((key) => qc.invalidateQueries({ queryKey: [key] })));
       if (exchange) { clearExchangeCredit(); setExchange(null); }
@@ -362,6 +377,7 @@ function Payment() {
           <textarea aria-label="Receipt notes" className="field min-h-20 w-full py-2" maxLength={500} placeholder="e.g. Warranty 3 months · Screen protector included · Customer will pick up case tomorrow" value={note} onChange={(e) => setNote(e.target.value)} />
           <span className="block text-right text-xs text-muted-foreground">{note.length}/500</span>
         </label>
+        {askSource && <SaleSourceFields sources={sources!.list} value={source} onChange={setSource} />}
         {(error || issue) && <p role="alert" className="text-destructive">{error || issue}</p>}
       </>}
       <Dialog open={customerOpen} onOpenChange={setCustomerOpen}>

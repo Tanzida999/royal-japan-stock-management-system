@@ -703,6 +703,10 @@ export type Database = {
       }
       receipts: {
         Row: {
+          campaign: string | null
+          source_code: string | null
+          source_note: string | null
+          trade_in_product_id: string | null
           change_due: number
           checkout_key: string | null
           created_at: string
@@ -727,6 +731,10 @@ export type Database = {
           total: number
         }
         Insert: {
+          campaign?: string | null
+          source_code?: string | null
+          source_note?: string | null
+          trade_in_product_id?: string | null
           change_due?: number
           checkout_key?: string | null
           created_at?: string
@@ -751,6 +759,10 @@ export type Database = {
           total: number
         }
         Update: {
+          campaign?: string | null
+          source_code?: string | null
+          source_note?: string | null
+          trade_in_product_id?: string | null
           change_due?: number
           checkout_key?: string | null
           created_at?: string
@@ -838,8 +850,45 @@ export type Database = {
           },
         ]
       }
+      sale_sources: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          id: string
+          label_en: string
+          label_ja: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          id?: string
+          label_en: string
+          label_ja: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          id?: string
+          label_en?: string
+          label_ja?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       sales: {
         Row: {
+          campaign: string | null
+          source_code: string | null
+          source_note: string | null
+          trade_in_product_id: string | null
           created_at: string
           customer_name: string | null
           id: string
@@ -854,6 +903,10 @@ export type Database = {
           staff_code: string | null
         }
         Insert: {
+          campaign?: string | null
+          source_code?: string | null
+          source_note?: string | null
+          trade_in_product_id?: string | null
           created_at?: string
           customer_name?: string | null
           id?: string
@@ -868,6 +921,10 @@ export type Database = {
           staff_code?: string | null
         }
         Update: {
+          campaign?: string | null
+          source_code?: string | null
+          source_note?: string | null
+          trade_in_product_id?: string | null
           created_at?: string
           customer_name?: string | null
           id?: string
@@ -1085,6 +1142,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      reorder_sale_sources: { Args: { _ids: string[] }; Returns: undefined }
+      save_sale_source: {
+        Args: {
+          _active: boolean
+          _code: string
+          _id: string | null
+          _label_en: string
+          _label_ja: string
+          _sort_order: number | null
+        }
+        Returns: Database["public"]["Tables"]["sale_sources"]["Row"]
+      }
       active_suppliers: {
         Args: never
         Returns: {
@@ -1355,6 +1424,23 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      complete_pos_sale_tracked: {
+        Args: {
+          _channel?: string
+          _customer: string
+          _customer_name: string
+          _customer_phone: string
+          _discount: number
+          _items: Json
+          _key: string
+          _payments: Json
+          _shipping?: Json
+          _shop: string
+          _source?: Json
+          _staff_code: string
+        }
+        Returns: Database["public"]["Tables"]["receipts"]["Row"]
       }
       complete_pos_sale: {
         Args: {
