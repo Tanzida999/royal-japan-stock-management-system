@@ -37,3 +37,40 @@ export function useSessionState<T>(key: string, initial: T): [T, Dispatch<SetSta
   }, [storageKey, value]);
   return [value, setValue];
 }
+
+// true right after a Back/Forward (our ← Back button or the phone/browser back button)
+let cameBack = false;
+if (typeof window !== "undefined") window.addEventListener("popstate", () => (cameBack = true));
+
+/**
+ * Remember how far down a list page was scrolled (this tab only) and scroll back there once the
+ * list has loaded (`ready`), so Back from a phone lands on the same row.
+ */
+export function useKeepScroll(key: string, ready: boolean) {
+  const storageKey = `rj-scroll:${key}`;
+  useEffect(() => {
+    const save = () => {
+      try {
+        window.sessionStorage.setItem(storageKey, String(window.scrollY));
+      } catch {
+        /* ignore */
+      }
+    };
+    window.addEventListener("scroll", save, { passive: true });
+    return () => window.removeEventListener("scroll", save);
+  }, [storageKey]);
+  useEffect(() => {
+    if (!ready) return;
+    if (!cameBack) return; // opened from the menu: start at the top
+    cameBack = false;
+    let y = 0;
+    try {
+      y = Number(window.sessionStorage.getItem(storageKey) ?? 0);
+    } catch {
+      /* ignore */
+    }
+    if (y > 0) requestAnimationFrame(() => window.scrollTo(0, y));
+    // only once per visit, when the list first appears
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+}

@@ -1,5 +1,5 @@
 import { payLabel } from "@/lib/pos";
-import { useSessionState } from "@/lib/back";
+import { useKeepScroll, useSessionState } from "@/lib/back";
 import { SalesToday, receiptMoney, saleKind, type ReceiptMoney, type SummaryPick } from "@/components/TodaySummary";
 import { ShopScope } from "@/components/ShopScope";
 import { FixSaleBox } from "@/components/FixSaleBox";
@@ -115,6 +115,7 @@ function Sales() {
   });
 
   const { data: rows = [], isLoading, error: salesError } = useQuery(salesRowsQuery(me?.id ?? "", shop));
+  useKeepScroll("sales", !isLoading && rows.length > 0);
   const { data: people = {} } = useQuery({
     queryKey: ["people"],
     queryFn: async () => {
