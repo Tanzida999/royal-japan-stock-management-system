@@ -172,7 +172,7 @@
 - Owner sale editor (✎ Edit): each sold phone has a 'Purchase price (cost)' box under its price; Save changes calls set_product_cost (logged) and shows profit. Phones with no cost are marked 'not entered'.
 - EMS service tile: EMS number is optional (saved as no tracking; add it later from Sales History → Edit tracking).
 
-## Sale source tracking (branch feature/sale-source-tracking, migration 20261213090000_sale_sources.sql — NOT applied live yet)
+## Sale source tracking (PR #1, merged 2026-12-13; migration 20261213090000_sale_sources.sql applied live 2026-12-13)
 - `sale_sources` (code unique, label_en/label_ja, active, sort_order; 12 seeded rows). Everyone signed in reads active rows (owner also inactive); owner adds/edits only via `save_sale_source(_id, _code, _label_en, _label_ja, _active, _sort_order)` / `reorder_sale_sources(_ids)`; no delete (no policy + no grant). Code is fixed once created.
 - `sales` and `receipts` got `source_code` (FK), `source_note`, `campaign` ('upgrade18'), `trade_in_product_id` (FK products). Receipts too, so accessory/repair-only sales are counted; the dashboard counts one sale per receipt. Audit: the existing generic `audit_row()` triggers on sales/receipts log the new columns; `sale_sources` got the same trigger.
 - `complete_pos_sale_tracked(<complete_pos_sale args>, _source jsonb {code, note, campaign, trade_in_product_id})` validates (active source, note for other, trade-in exists and is not a phone in the cart), calls the unchanged `complete_pos_sale` and writes the source in the same transaction (idempotent with the checkout key).
