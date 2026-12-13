@@ -94,7 +94,7 @@ function Layout() {
     ] },
     ...(priv ? [{ label: "Admin", items: [
       ...(owner ? [{ to: "/dashboard", label: "Dashboard" }] : []), { to: "/pos-settings", label: "Settings" }, { to: "/categories", label: "Categories" },
-      { to: "/buyback-prices", label: "Buyback prices" }, ...(owner ? [{ to: "/shops", label: "Shops" }] : []),
+      { to: "/buyback-prices", label: "Buyback prices" }, ...(owner ? [{ to: "/shops", label: "Shops" }, { to: "/sale-sources", label: "Sources" }] : []),
     ] }] : []),
   ];
   const quick: NavLink[] = [{ to: "/home", label: "Home" }, { to: "/sell", label: "New Sale" }, { to: "/stock", label: "Stock" }, { to: "/add", label: "Add Product" }];

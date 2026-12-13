@@ -16,30 +16,31 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedActivityRouteImport } from './routes/_authenticated/activity'
 import { Route as AuthenticatedAddRouteImport } from './routes/_authenticated/add'
+import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
+import { Route as AuthenticatedAttendanceReportRouteImport } from './routes/_authenticated/attendance-report'
+import { Route as AuthenticatedBuybackPricesRouteImport } from './routes/_authenticated/buyback-prices'
 import { Route as AuthenticatedCartRouteImport } from './routes/_authenticated/cart'
+import { Route as AuthenticatedCategoriesRouteImport } from './routes/_authenticated/categories'
 import { Route as AuthenticatedCompletedRouteImport } from './routes/_authenticated/completed'
 import { Route as AuthenticatedCustomersRouteImport } from './routes/_authenticated/customers'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedFindRouteImport } from './routes/_authenticated/find'
 import { Route as AuthenticatedDoubleEntriesRouteImport } from './routes/_authenticated/double-entries'
-import { Route as AuthenticatedAttendanceReportRouteImport } from './routes/_authenticated/attendance-report'
-import { Route as AuthenticatedReturnsRouteImport } from './routes/_authenticated/returns'
-import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
+import { Route as AuthenticatedFindRouteImport } from './routes/_authenticated/find'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedPaymentRouteImport } from './routes/_authenticated/payment'
 import { Route as AuthenticatedPosSettingsRouteImport } from './routes/_authenticated/pos-settings'
+import { Route as AuthenticatedReturnsRouteImport } from './routes/_authenticated/returns'
+import { Route as AuthenticatedSaleSourcesRouteImport } from './routes/_authenticated/sale-sources'
 import { Route as AuthenticatedSalesRouteImport } from './routes/_authenticated/sales'
 import { Route as AuthenticatedSellRouteImport } from './routes/_authenticated/sell'
+import { Route as AuthenticatedShipmentsRouteImport } from './routes/_authenticated/shipments'
 import { Route as AuthenticatedShopsRouteImport } from './routes/_authenticated/shops'
 import { Route as AuthenticatedStaffRouteImport } from './routes/_authenticated/staff'
 import { Route as AuthenticatedStockRouteImport } from './routes/_authenticated/stock'
 import { Route as AuthenticatedStockCheckRouteImport } from './routes/_authenticated/stock-check'
-import { Route as AuthenticatedBuybackPricesRouteImport } from './routes/_authenticated/buyback-prices'
-import { Route as AuthenticatedWebRequestsRouteImport } from './routes/_authenticated/web-requests'
-import { Route as AuthenticatedShipmentsRouteImport } from './routes/_authenticated/shipments'
-import { Route as AuthenticatedCategoriesRouteImport } from './routes/_authenticated/categories'
 import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
 import { Route as AuthenticatedTransfersRouteImport } from './routes/_authenticated/transfers'
+import { Route as AuthenticatedWebRequestsRouteImport } from './routes/_authenticated/web-requests'
 import { Route as ReceiptTokenRouteImport } from './routes/receipt.$token'
 import { Route as AuthenticatedProductIdRouteImport } from './routes/_authenticated/product.$id'
 import { Route as AuthenticatedSuppliersIdRouteImport } from './routes/_authenticated/suppliers.$id'
@@ -79,9 +80,31 @@ const AuthenticatedAddRoute = AuthenticatedAddRouteImport.update({
   path: '/add',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAttendanceRoute = AuthenticatedAttendanceRouteImport.update({
+  id: '/attendance',
+  path: '/attendance',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAttendanceReportRoute =
+  AuthenticatedAttendanceReportRouteImport.update({
+    id: '/attendance-report',
+    path: '/attendance-report',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedBuybackPricesRoute =
+  AuthenticatedBuybackPricesRouteImport.update({
+    id: '/buyback-prices',
+    path: '/buyback-prices',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCartRoute = AuthenticatedCartRouteImport.update({
   id: '/cart',
   path: '/cart',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCategoriesRoute = AuthenticatedCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCompletedRoute = AuthenticatedCompletedRouteImport.update({
@@ -99,29 +122,15 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDoubleEntriesRoute =
+  AuthenticatedDoubleEntriesRouteImport.update({
+    id: '/double-entries',
+    path: '/double-entries',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedFindRoute = AuthenticatedFindRouteImport.update({
   id: '/find',
   path: '/find',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedDoubleEntriesRoute = AuthenticatedDoubleEntriesRouteImport.update({
-  id: '/double-entries',
-  path: '/double-entries',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAttendanceReportRoute = AuthenticatedAttendanceReportRouteImport.update({
-  id: '/attendance-report',
-  path: '/attendance-report',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedReturnsRoute = AuthenticatedReturnsRouteImport.update({
-  id: '/returns',
-  path: '/returns',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAttendanceRoute = AuthenticatedAttendanceRouteImport.update({
-  id: '/attendance',
-  path: '/attendance',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({
@@ -140,6 +149,17 @@ const AuthenticatedPosSettingsRoute =
     path: '/pos-settings',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedReturnsRoute = AuthenticatedReturnsRouteImport.update({
+  id: '/returns',
+  path: '/returns',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSaleSourcesRoute =
+  AuthenticatedSaleSourcesRouteImport.update({
+    id: '/sale-sources',
+    path: '/sale-sources',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSalesRoute = AuthenticatedSalesRouteImport.update({
   id: '/sales',
   path: '/sales',
@@ -148,6 +168,11 @@ const AuthenticatedSalesRoute = AuthenticatedSalesRouteImport.update({
 const AuthenticatedSellRoute = AuthenticatedSellRouteImport.update({
   id: '/sell',
   path: '/sell',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedShipmentsRoute = AuthenticatedShipmentsRouteImport.update({
+  id: '/shipments',
+  path: '/shipments',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedShopsRoute = AuthenticatedShopsRouteImport.update({
@@ -170,26 +195,6 @@ const AuthenticatedStockCheckRoute = AuthenticatedStockCheckRouteImport.update({
   path: '/stock-check',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedBuybackPricesRoute = AuthenticatedBuybackPricesRouteImport.update({
-  id: '/buyback-prices',
-  path: '/buyback-prices',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedWebRequestsRoute = AuthenticatedWebRequestsRouteImport.update({
-  id: '/web-requests',
-  path: '/web-requests',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedShipmentsRoute = AuthenticatedShipmentsRouteImport.update({
-  id: '/shipments',
-  path: '/shipments',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedCategoriesRoute = AuthenticatedCategoriesRouteImport.update({
-  id: '/categories',
-  path: '/categories',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedSuppliersRoute = AuthenticatedSuppliersRouteImport.update({
   id: '/suppliers',
   path: '/suppliers',
@@ -200,6 +205,12 @@ const AuthenticatedTransfersRoute = AuthenticatedTransfersRouteImport.update({
   path: '/transfers',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedWebRequestsRoute =
+  AuthenticatedWebRequestsRouteImport.update({
+    id: '/web-requests',
+    path: '/web-requests',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ReceiptTokenRoute = ReceiptTokenRouteImport.update({
   id: '/receipt/$token',
   path: '/receipt/$token',
@@ -230,30 +241,31 @@ export interface FileRoutesByFullPath {
   '/account': typeof AuthenticatedAccountRoute
   '/activity': typeof AuthenticatedActivityRoute
   '/add': typeof AuthenticatedAddRoute
+  '/attendance': typeof AuthenticatedAttendanceRoute
+  '/attendance-report': typeof AuthenticatedAttendanceReportRoute
+  '/buyback-prices': typeof AuthenticatedBuybackPricesRoute
   '/cart': typeof AuthenticatedCartRoute
+  '/categories': typeof AuthenticatedCategoriesRoute
   '/completed': typeof AuthenticatedCompletedRoute
   '/customers': typeof AuthenticatedCustomersRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/find': typeof AuthenticatedFindRoute
   '/double-entries': typeof AuthenticatedDoubleEntriesRoute
-  '/attendance-report': typeof AuthenticatedAttendanceReportRoute
-  '/returns': typeof AuthenticatedReturnsRoute
-  '/attendance': typeof AuthenticatedAttendanceRoute
+  '/find': typeof AuthenticatedFindRoute
   '/home': typeof AuthenticatedHomeRoute
   '/payment': typeof AuthenticatedPaymentRoute
   '/pos-settings': typeof AuthenticatedPosSettingsRoute
+  '/returns': typeof AuthenticatedReturnsRoute
+  '/sale-sources': typeof AuthenticatedSaleSourcesRoute
   '/sales': typeof AuthenticatedSalesRoute
   '/sell': typeof AuthenticatedSellRoute
+  '/shipments': typeof AuthenticatedShipmentsRoute
   '/shops': typeof AuthenticatedShopsRoute
   '/staff': typeof AuthenticatedStaffRoute
   '/stock': typeof AuthenticatedStockRoute
   '/stock-check': typeof AuthenticatedStockCheckRoute
-  '/buyback-prices': typeof AuthenticatedBuybackPricesRoute
-  '/web-requests': typeof AuthenticatedWebRequestsRoute
-  '/shipments': typeof AuthenticatedShipmentsRoute
-  '/categories': typeof AuthenticatedCategoriesRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/transfers': typeof AuthenticatedTransfersRoute
+  '/web-requests': typeof AuthenticatedWebRequestsRoute
   '/receipt/$token': typeof ReceiptTokenRoute
   '/product/$id': typeof AuthenticatedProductIdRoute
   '/suppliers/$id': typeof AuthenticatedSuppliersIdRoute
@@ -266,30 +278,31 @@ export interface FileRoutesByTo {
   '/account': typeof AuthenticatedAccountRoute
   '/activity': typeof AuthenticatedActivityRoute
   '/add': typeof AuthenticatedAddRoute
+  '/attendance': typeof AuthenticatedAttendanceRoute
+  '/attendance-report': typeof AuthenticatedAttendanceReportRoute
+  '/buyback-prices': typeof AuthenticatedBuybackPricesRoute
   '/cart': typeof AuthenticatedCartRoute
+  '/categories': typeof AuthenticatedCategoriesRoute
   '/completed': typeof AuthenticatedCompletedRoute
   '/customers': typeof AuthenticatedCustomersRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/find': typeof AuthenticatedFindRoute
   '/double-entries': typeof AuthenticatedDoubleEntriesRoute
-  '/attendance-report': typeof AuthenticatedAttendanceReportRoute
-  '/returns': typeof AuthenticatedReturnsRoute
-  '/attendance': typeof AuthenticatedAttendanceRoute
+  '/find': typeof AuthenticatedFindRoute
   '/home': typeof AuthenticatedHomeRoute
   '/payment': typeof AuthenticatedPaymentRoute
   '/pos-settings': typeof AuthenticatedPosSettingsRoute
+  '/returns': typeof AuthenticatedReturnsRoute
+  '/sale-sources': typeof AuthenticatedSaleSourcesRoute
   '/sales': typeof AuthenticatedSalesRoute
   '/sell': typeof AuthenticatedSellRoute
+  '/shipments': typeof AuthenticatedShipmentsRoute
   '/shops': typeof AuthenticatedShopsRoute
   '/staff': typeof AuthenticatedStaffRoute
   '/stock': typeof AuthenticatedStockRoute
   '/stock-check': typeof AuthenticatedStockCheckRoute
-  '/buyback-prices': typeof AuthenticatedBuybackPricesRoute
-  '/web-requests': typeof AuthenticatedWebRequestsRoute
-  '/shipments': typeof AuthenticatedShipmentsRoute
-  '/categories': typeof AuthenticatedCategoriesRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/transfers': typeof AuthenticatedTransfersRoute
+  '/web-requests': typeof AuthenticatedWebRequestsRoute
   '/receipt/$token': typeof ReceiptTokenRoute
   '/product/$id': typeof AuthenticatedProductIdRoute
   '/suppliers/$id': typeof AuthenticatedSuppliersIdRoute
@@ -304,30 +317,31 @@ export interface FileRoutesById {
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/activity': typeof AuthenticatedActivityRoute
   '/_authenticated/add': typeof AuthenticatedAddRoute
+  '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
+  '/_authenticated/attendance-report': typeof AuthenticatedAttendanceReportRoute
+  '/_authenticated/buyback-prices': typeof AuthenticatedBuybackPricesRoute
   '/_authenticated/cart': typeof AuthenticatedCartRoute
+  '/_authenticated/categories': typeof AuthenticatedCategoriesRoute
   '/_authenticated/completed': typeof AuthenticatedCompletedRoute
   '/_authenticated/customers': typeof AuthenticatedCustomersRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/_authenticated/find': typeof AuthenticatedFindRoute
   '/_authenticated/double-entries': typeof AuthenticatedDoubleEntriesRoute
-  '/_authenticated/attendance-report': typeof AuthenticatedAttendanceReportRoute
-  '/_authenticated/returns': typeof AuthenticatedReturnsRoute
-  '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
+  '/_authenticated/find': typeof AuthenticatedFindRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/payment': typeof AuthenticatedPaymentRoute
   '/_authenticated/pos-settings': typeof AuthenticatedPosSettingsRoute
+  '/_authenticated/returns': typeof AuthenticatedReturnsRoute
+  '/_authenticated/sale-sources': typeof AuthenticatedSaleSourcesRoute
   '/_authenticated/sales': typeof AuthenticatedSalesRoute
   '/_authenticated/sell': typeof AuthenticatedSellRoute
+  '/_authenticated/shipments': typeof AuthenticatedShipmentsRoute
   '/_authenticated/shops': typeof AuthenticatedShopsRoute
   '/_authenticated/staff': typeof AuthenticatedStaffRoute
   '/_authenticated/stock': typeof AuthenticatedStockRoute
   '/_authenticated/stock-check': typeof AuthenticatedStockCheckRoute
-  '/_authenticated/buyback-prices': typeof AuthenticatedBuybackPricesRoute
-  '/_authenticated/web-requests': typeof AuthenticatedWebRequestsRoute
-  '/_authenticated/shipments': typeof AuthenticatedShipmentsRoute
-  '/_authenticated/categories': typeof AuthenticatedCategoriesRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/_authenticated/transfers': typeof AuthenticatedTransfersRoute
+  '/_authenticated/web-requests': typeof AuthenticatedWebRequestsRoute
   '/receipt/$token': typeof ReceiptTokenRoute
   '/_authenticated/product/$id': typeof AuthenticatedProductIdRoute
   '/_authenticated/suppliers/$id': typeof AuthenticatedSuppliersIdRoute
@@ -342,30 +356,31 @@ export interface FileRouteTypes {
     | '/account'
     | '/activity'
     | '/add'
+    | '/attendance'
+    | '/attendance-report'
+    | '/buyback-prices'
     | '/cart'
+    | '/categories'
     | '/completed'
     | '/customers'
     | '/dashboard'
-    | '/find'
     | '/double-entries'
-    | '/attendance-report'
-    | '/returns'
-    | '/attendance'
+    | '/find'
     | '/home'
     | '/payment'
     | '/pos-settings'
+    | '/returns'
+    | '/sale-sources'
     | '/sales'
     | '/sell'
+    | '/shipments'
     | '/shops'
     | '/staff'
     | '/stock'
     | '/stock-check'
-    | '/buyback-prices'
-    | '/web-requests'
-    | '/shipments'
-    | '/categories'
     | '/suppliers'
     | '/transfers'
+    | '/web-requests'
     | '/receipt/$token'
     | '/product/$id'
     | '/suppliers/$id'
@@ -378,30 +393,31 @@ export interface FileRouteTypes {
     | '/account'
     | '/activity'
     | '/add'
+    | '/attendance'
+    | '/attendance-report'
+    | '/buyback-prices'
     | '/cart'
+    | '/categories'
     | '/completed'
     | '/customers'
     | '/dashboard'
-    | '/find'
     | '/double-entries'
-    | '/attendance-report'
-    | '/returns'
-    | '/attendance'
+    | '/find'
     | '/home'
     | '/payment'
     | '/pos-settings'
+    | '/returns'
+    | '/sale-sources'
     | '/sales'
     | '/sell'
+    | '/shipments'
     | '/shops'
     | '/staff'
     | '/stock'
     | '/stock-check'
-    | '/buyback-prices'
-    | '/web-requests'
-    | '/shipments'
-    | '/categories'
     | '/suppliers'
     | '/transfers'
+    | '/web-requests'
     | '/receipt/$token'
     | '/product/$id'
     | '/suppliers/$id'
@@ -415,30 +431,31 @@ export interface FileRouteTypes {
     | '/_authenticated/account'
     | '/_authenticated/activity'
     | '/_authenticated/add'
+    | '/_authenticated/attendance'
+    | '/_authenticated/attendance-report'
+    | '/_authenticated/buyback-prices'
     | '/_authenticated/cart'
+    | '/_authenticated/categories'
     | '/_authenticated/completed'
     | '/_authenticated/customers'
     | '/_authenticated/dashboard'
-    | '/_authenticated/find'
     | '/_authenticated/double-entries'
-    | '/_authenticated/attendance-report'
-    | '/_authenticated/returns'
-    | '/_authenticated/attendance'
+    | '/_authenticated/find'
     | '/_authenticated/home'
     | '/_authenticated/payment'
     | '/_authenticated/pos-settings'
+    | '/_authenticated/returns'
+    | '/_authenticated/sale-sources'
     | '/_authenticated/sales'
     | '/_authenticated/sell'
+    | '/_authenticated/shipments'
     | '/_authenticated/shops'
     | '/_authenticated/staff'
     | '/_authenticated/stock'
     | '/_authenticated/stock-check'
-    | '/_authenticated/buyback-prices'
-    | '/_authenticated/web-requests'
-    | '/_authenticated/shipments'
-    | '/_authenticated/categories'
     | '/_authenticated/suppliers'
     | '/_authenticated/transfers'
+    | '/_authenticated/web-requests'
     | '/receipt/$token'
     | '/_authenticated/product/$id'
     | '/_authenticated/suppliers/$id'
@@ -505,11 +522,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAddRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/attendance': {
+      id: '/_authenticated/attendance'
+      path: '/attendance'
+      fullPath: '/attendance'
+      preLoaderRoute: typeof AuthenticatedAttendanceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/attendance-report': {
+      id: '/_authenticated/attendance-report'
+      path: '/attendance-report'
+      fullPath: '/attendance-report'
+      preLoaderRoute: typeof AuthenticatedAttendanceReportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/buyback-prices': {
+      id: '/_authenticated/buyback-prices'
+      path: '/buyback-prices'
+      fullPath: '/buyback-prices'
+      preLoaderRoute: typeof AuthenticatedBuybackPricesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/cart': {
       id: '/_authenticated/cart'
       path: '/cart'
       fullPath: '/cart'
       preLoaderRoute: typeof AuthenticatedCartRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/categories': {
+      id: '/_authenticated/categories'
+      path: '/categories'
+      fullPath: '/categories'
+      preLoaderRoute: typeof AuthenticatedCategoriesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/completed': {
@@ -533,13 +578,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/find': {
-      id: '/_authenticated/find'
-      path: '/find'
-      fullPath: '/find'
-      preLoaderRoute: typeof AuthenticatedFindRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/double-entries': {
       id: '/_authenticated/double-entries'
       path: '/double-entries'
@@ -547,25 +585,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDoubleEntriesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/attendance-report': {
-      id: '/_authenticated/attendance-report'
-      path: '/attendance-report'
-      fullPath: '/attendance-report'
-      preLoaderRoute: typeof AuthenticatedAttendanceReportRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/returns': {
-      id: '/_authenticated/returns'
-      path: '/returns'
-      fullPath: '/returns'
-      preLoaderRoute: typeof AuthenticatedReturnsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/attendance': {
-      id: '/_authenticated/attendance'
-      path: '/attendance'
-      fullPath: '/attendance'
-      preLoaderRoute: typeof AuthenticatedAttendanceRouteImport
+    '/_authenticated/find': {
+      id: '/_authenticated/find'
+      path: '/find'
+      fullPath: '/find'
+      preLoaderRoute: typeof AuthenticatedFindRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/home': {
@@ -589,6 +613,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPosSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/returns': {
+      id: '/_authenticated/returns'
+      path: '/returns'
+      fullPath: '/returns'
+      preLoaderRoute: typeof AuthenticatedReturnsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/sale-sources': {
+      id: '/_authenticated/sale-sources'
+      path: '/sale-sources'
+      fullPath: '/sale-sources'
+      preLoaderRoute: typeof AuthenticatedSaleSourcesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/sales': {
       id: '/_authenticated/sales'
       path: '/sales'
@@ -601,6 +639,13 @@ declare module '@tanstack/react-router' {
       path: '/sell'
       fullPath: '/sell'
       preLoaderRoute: typeof AuthenticatedSellRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/shipments': {
+      id: '/_authenticated/shipments'
+      path: '/shipments'
+      fullPath: '/shipments'
+      preLoaderRoute: typeof AuthenticatedShipmentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/shops': {
@@ -631,34 +676,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStockCheckRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/buyback-prices': {
-      id: '/_authenticated/buyback-prices'
-      path: '/buyback-prices'
-      fullPath: '/buyback-prices'
-      preLoaderRoute: typeof AuthenticatedBuybackPricesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/web-requests': {
-      id: '/_authenticated/web-requests'
-      path: '/web-requests'
-      fullPath: '/web-requests'
-      preLoaderRoute: typeof AuthenticatedWebRequestsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/shipments': {
-      id: '/_authenticated/shipments'
-      path: '/shipments'
-      fullPath: '/shipments'
-      preLoaderRoute: typeof AuthenticatedShipmentsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/categories': {
-      id: '/_authenticated/categories'
-      path: '/categories'
-      fullPath: '/categories'
-      preLoaderRoute: typeof AuthenticatedCategoriesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/suppliers': {
       id: '/_authenticated/suppliers'
       path: '/suppliers'
@@ -671,6 +688,13 @@ declare module '@tanstack/react-router' {
       path: '/transfers'
       fullPath: '/transfers'
       preLoaderRoute: typeof AuthenticatedTransfersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/web-requests': {
+      id: '/_authenticated/web-requests'
+      path: '/web-requests'
+      fullPath: '/web-requests'
+      preLoaderRoute: typeof AuthenticatedWebRequestsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/receipt/$token': {
@@ -722,30 +746,31 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedActivityRoute: typeof AuthenticatedActivityRoute
   AuthenticatedAddRoute: typeof AuthenticatedAddRoute
+  AuthenticatedAttendanceRoute: typeof AuthenticatedAttendanceRoute
+  AuthenticatedAttendanceReportRoute: typeof AuthenticatedAttendanceReportRoute
+  AuthenticatedBuybackPricesRoute: typeof AuthenticatedBuybackPricesRoute
   AuthenticatedCartRoute: typeof AuthenticatedCartRoute
+  AuthenticatedCategoriesRoute: typeof AuthenticatedCategoriesRoute
   AuthenticatedCompletedRoute: typeof AuthenticatedCompletedRoute
   AuthenticatedCustomersRoute: typeof AuthenticatedCustomersRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedFindRoute: typeof AuthenticatedFindRoute
   AuthenticatedDoubleEntriesRoute: typeof AuthenticatedDoubleEntriesRoute
-  AuthenticatedAttendanceReportRoute: typeof AuthenticatedAttendanceReportRoute
-  AuthenticatedReturnsRoute: typeof AuthenticatedReturnsRoute
-  AuthenticatedAttendanceRoute: typeof AuthenticatedAttendanceRoute
+  AuthenticatedFindRoute: typeof AuthenticatedFindRoute
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedPaymentRoute: typeof AuthenticatedPaymentRoute
   AuthenticatedPosSettingsRoute: typeof AuthenticatedPosSettingsRoute
+  AuthenticatedReturnsRoute: typeof AuthenticatedReturnsRoute
+  AuthenticatedSaleSourcesRoute: typeof AuthenticatedSaleSourcesRoute
   AuthenticatedSalesRoute: typeof AuthenticatedSalesRoute
   AuthenticatedSellRoute: typeof AuthenticatedSellRoute
+  AuthenticatedShipmentsRoute: typeof AuthenticatedShipmentsRoute
   AuthenticatedShopsRoute: typeof AuthenticatedShopsRoute
   AuthenticatedStaffRoute: typeof AuthenticatedStaffRoute
   AuthenticatedStockRoute: typeof AuthenticatedStockRoute
   AuthenticatedStockCheckRoute: typeof AuthenticatedStockCheckRoute
-  AuthenticatedBuybackPricesRoute: typeof AuthenticatedBuybackPricesRoute
-  AuthenticatedWebRequestsRoute: typeof AuthenticatedWebRequestsRoute
-  AuthenticatedShipmentsRoute: typeof AuthenticatedShipmentsRoute
-  AuthenticatedCategoriesRoute: typeof AuthenticatedCategoriesRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRouteWithChildren
   AuthenticatedTransfersRoute: typeof AuthenticatedTransfersRoute
+  AuthenticatedWebRequestsRoute: typeof AuthenticatedWebRequestsRoute
   AuthenticatedProductIdRoute: typeof AuthenticatedProductIdRoute
 }
 
@@ -753,30 +778,31 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedActivityRoute: AuthenticatedActivityRoute,
   AuthenticatedAddRoute: AuthenticatedAddRoute,
+  AuthenticatedAttendanceRoute: AuthenticatedAttendanceRoute,
+  AuthenticatedAttendanceReportRoute: AuthenticatedAttendanceReportRoute,
+  AuthenticatedBuybackPricesRoute: AuthenticatedBuybackPricesRoute,
   AuthenticatedCartRoute: AuthenticatedCartRoute,
+  AuthenticatedCategoriesRoute: AuthenticatedCategoriesRoute,
   AuthenticatedCompletedRoute: AuthenticatedCompletedRoute,
   AuthenticatedCustomersRoute: AuthenticatedCustomersRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedFindRoute: AuthenticatedFindRoute,
   AuthenticatedDoubleEntriesRoute: AuthenticatedDoubleEntriesRoute,
-  AuthenticatedAttendanceReportRoute: AuthenticatedAttendanceReportRoute,
-  AuthenticatedReturnsRoute: AuthenticatedReturnsRoute,
-  AuthenticatedAttendanceRoute: AuthenticatedAttendanceRoute,
+  AuthenticatedFindRoute: AuthenticatedFindRoute,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedPaymentRoute: AuthenticatedPaymentRoute,
   AuthenticatedPosSettingsRoute: AuthenticatedPosSettingsRoute,
+  AuthenticatedReturnsRoute: AuthenticatedReturnsRoute,
+  AuthenticatedSaleSourcesRoute: AuthenticatedSaleSourcesRoute,
   AuthenticatedSalesRoute: AuthenticatedSalesRoute,
   AuthenticatedSellRoute: AuthenticatedSellRoute,
+  AuthenticatedShipmentsRoute: AuthenticatedShipmentsRoute,
   AuthenticatedShopsRoute: AuthenticatedShopsRoute,
   AuthenticatedStaffRoute: AuthenticatedStaffRoute,
   AuthenticatedStockRoute: AuthenticatedStockRoute,
   AuthenticatedStockCheckRoute: AuthenticatedStockCheckRoute,
-  AuthenticatedBuybackPricesRoute: AuthenticatedBuybackPricesRoute,
-  AuthenticatedWebRequestsRoute: AuthenticatedWebRequestsRoute,
-  AuthenticatedShipmentsRoute: AuthenticatedShipmentsRoute,
-  AuthenticatedCategoriesRoute: AuthenticatedCategoriesRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRouteWithChildren,
   AuthenticatedTransfersRoute: AuthenticatedTransfersRoute,
+  AuthenticatedWebRequestsRoute: AuthenticatedWebRequestsRoute,
   AuthenticatedProductIdRoute: AuthenticatedProductIdRoute,
 }
 

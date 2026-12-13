@@ -1,4 +1,5 @@
 import { SecurityAlerts } from "@/components/SecurityAlerts";
+import { SaleSourceReport } from "@/components/SaleSourceReport";
 import { pageMeta } from "@/lib/metadata";
 import { useCurrentShop, settingsQuery } from "@/lib/shop-context";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
@@ -135,6 +136,8 @@ function Dashboard() {
         <Card title={`Profit ${periodLabel}`} value={yen(totals.period.profit)} />
         <Card title="Stock value (cost)" value={yen(stockValue)} />
       </div>
+
+      <SaleSourceReport shops={shops} defaultShop={shopSel ?? ""} />
 
       {(() => {
         const shipping = data.products.filter((p) => p.tracking_number && p.status !== "in_stock" && (inShop(p.current_shop_id ?? p.shop_id) || inShop(p.shop_id)));
