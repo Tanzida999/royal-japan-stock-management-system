@@ -96,7 +96,7 @@ export function SaleSourceReport({
           db
             .from("sales")
             .select(
-              "receipt_id, sale_price, returned_at, products(id, imei, storage, models(brand, model))",
+              "receipt_id, sale_price, returned_at, products!sales_product_id_fkey(id, imei, storage, models(brand, model))",
             )
             .in("receipt_id", ids),
           tradeIds.length
