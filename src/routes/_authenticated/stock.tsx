@@ -1,4 +1,5 @@
 import { logEvent } from "@/lib/audit";
+import { parseModelQuery, storageGbOf } from "@/lib/model-search";
 import { pageMeta } from "@/lib/metadata";
 import { useCurrentShop, settingsQuery } from "@/lib/shop-context";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -86,6 +87,13 @@ function Stock() {
     const m = modelName(r);
     return modelPick.startsWith("s:") ? seriesOf(m) === modelPick.slice(2) : m === modelPick.slice(2);
   };
+  // "13" → only iPhone 13, "13 pro" → only 13 Pro, "13 pro max 256" → 13 Pro Max 256GB (src/lib/model-search.ts)
+  const modelQuery = parseModelQuery(search, rows.map(modelName).filter(Boolean));
+  const textOk = (r: ProductRow) =>
+    !q ||
+    (modelQuery
+      ? modelQuery.models.includes(modelName(r)) && (modelQuery.storageGb == null || storageGbOf(r.storage) === modelQuery.storageGb)
+      : [r.product_code, r.imei, r.models?.brand, r.models?.model, r.color, r.storage, addedBy(r)].join(" ").toLowerCase().includes(q));
   const storageList = [...new Set(scoped.filter(modelOk).map((r) => r.storage).filter(Boolean))].sort((a, b) => storageGb(a) - storageGb(b));
   const matches = rows.filter(
     (r) =>
@@ -94,11 +102,7 @@ function Stock() {
       modelOk(r) &&
       (!storagePick || r.storage === storagePick) &&
       (!bookedOnly || Boolean(bookings[r.id])) &&
-      (!q ||
-        [r.product_code, r.imei, r.models?.brand, r.models?.model, r.color, r.storage, addedBy(r)]
-          .join(" ")
-          .toLowerCase()
-          .includes(q)),
+      textOk(r),
   );
   const filtered = matches.filter((r) => r.status === "in_stock");
   const transit = matches.filter((r) => r.status === "in_transit");
@@ -121,7 +125,7 @@ function Stock() {
     <div className="space-y-4">
       <div className="page-toolbar">
         <h1 className="mr-auto text-2xl font-bold">Stock ({filtered.length})</h1>
-        <Input className="w-full sm:w-64" placeholder="Search code, IMEI, model, staff…" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <Input className="w-full sm:w-64" placeholder="Search: 13 · 13 pro · 13 pro max 256 · IMEI · code" value={search} onChange={(e) => setSearch(e.target.value)} />
         <select aria-label="Filter by model" className="h-9 rounded-md border bg-background px-2 text-sm" value={modelPick} onChange={(e) => { setModelPick(e.target.value); setStoragePick(""); }}>
           <option value="">All models</option>
           {seriesList.length > 0 && <optgroup label="Whole series">{seriesList.map((x) => <option key={x} value={`s:${x}`}>{x} — all</option>)}</optgroup>}
