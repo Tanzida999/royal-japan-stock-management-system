@@ -45,11 +45,11 @@ function Stock() {
         .select(PRODUCT_SELECT)
         .in("status", ["in_stock", "in_transit", "in_repair"])
         .order("created_at", { ascending: false });
-  useKeepScroll("stock", !isLoading && rows.length > 0);
       if (error) throw error;
       return data as unknown as ProductRow[];
     },
   });
+  useKeepScroll("stock", !isLoading && rows.length > 0);
 
   const { data: bookings = {} } = useQuery(bookingsQuery);
   // who added each phone (names only, every shop can see them)
