@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useSessionState } from "@/lib/back";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { LiveStatus, useParcelLive } from "@/components/LiveStatus";
@@ -41,8 +42,8 @@ function Shipments() {
   const isOwner = me?.role === "owner";
   const { shopId: currentShop } = useCurrentShop();
   const shop = currentShop; // follows the shop picker at the top
-  const [status, setStatus] = useState(""); // owner: show every parcel, delivered too
-  const [search, setSearch] = useState("");
+  const [status, setStatus] = useSessionState("shipments.status", ""); // owner: show every parcel, delivered too
+  const [search, setSearch] = useSessionState("shipments.search", "");
   const [edit, setEdit] = useState<Shipment | null>(null);
   const [kind, setKind] = useState<"" | "japan" | "ems">(() => (typeof window !== "undefined" && /[?&]type=ems\b/.test(window.location.search) ? "ems" : ""));
   const [openLive, setOpenLive] = useState<string | null>(null);

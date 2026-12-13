@@ -1,4 +1,5 @@
 import { logEvent } from "@/lib/audit";
+import { useSessionState } from "@/lib/back";
 import { parseModelQuery, storageGbOf } from "@/lib/model-search";
 import { pageMeta } from "@/lib/metadata";
 import { useCurrentShop, settingsQuery } from "@/lib/shop-context";
@@ -26,13 +27,14 @@ function Stock() {
   const { data: me } = useQuery(meQuery);
   const isOwner = me?.role === "owner";
   const { data: shops = [] } = useQuery(shopsQuery);
-  const [search, setSearch] = useState("");
+  // filters are remembered in this tab, so Back from a phone shows the same list (src/lib/back.ts)
+  const [search, setSearch] = useSessionState("stock.search", "");
   const { shopId: shop } = useCurrentShop();
-  const [hasTracking, setHasTracking] = useState(false);
-  const [bookedOnly, setBookedOnly] = useState(false);
+  const [hasTracking, setHasTracking] = useSessionState("stock.hasTracking", false);
+  const [bookedOnly, setBookedOnly] = useSessionState("stock.bookedOnly", false);
   // model filter: "s:iPhone 18" = the whole series, "m:iPhone 18 Pro Max" = that model only
-  const [modelPick, setModelPick] = useState("");
-  const [storagePick, setStoragePick] = useState("");
+  const [modelPick, setModelPick] = useSessionState("stock.modelPick", "");
+  const [storagePick, setStoragePick] = useSessionState("stock.storagePick", "");
   const [label, setLabel] = useState<LabelData | null>(null);
 
   const { data: rows = [], isLoading } = useQuery({

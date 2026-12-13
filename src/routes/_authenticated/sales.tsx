@@ -1,4 +1,5 @@
 import { payLabel } from "@/lib/pos";
+import { useSessionState } from "@/lib/back";
 import { SalesToday, receiptMoney, saleKind, type ReceiptMoney, type SummaryPick } from "@/components/TodaySummary";
 import { ShopScope } from "@/components/ShopScope";
 import { FixSaleBox } from "@/components/FixSaleBox";
@@ -59,9 +60,10 @@ function Sales() {
   const { data: me } = useQuery(meQuery);
   const qc = useQueryClient();
   const isOwner = me?.role === "owner";
-  const [search, setSearch] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  // remembered in this tab, so Back from a phone / receipt shows the same list (src/lib/back.ts)
+  const [search, setSearch] = useSessionState("sales.search", "");
+  const [from, setFrom] = useSessionState("sales.from", "");
+  const [to, setTo] = useSessionState("sales.to", "");
   const { shopId: currentShop } = useCurrentShop();
   const shop = currentShop; // follows the shop picker at the top (owner: a shop or All shops)
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
@@ -75,7 +77,7 @@ function Sales() {
   const [dateMsg, setDateMsg] = useState("");
   const [format, setFormat] = useState<"thermal" | "a4">("thermal");
   const [reprintError, setReprintError] = useState("");
-  const [channel, setChannel] = useState("");
+  const [channel, setChannel] = useSessionState("sales.channel", "");
   const [returning, setReturning] = useState<ReturnableSale | null>(null);
   const [finding, setFinding] = useState(false);
   const [findCode, setFindCode] = useState("");

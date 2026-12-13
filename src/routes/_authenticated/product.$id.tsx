@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useGoBack } from "@/lib/back";
 import { SendToShop } from "@/components/SendToShop";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -64,6 +65,7 @@ function ProductDetail() {
   }
   const [picked, setPicked] = useState<PickedPhoto[]>([]);
   const [editing, setEditing] = useState(false);
+  const goBack = useGoBack("/stock"); // one step back (keeps the list and its filters), Stock if opened directly
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
@@ -81,7 +83,7 @@ function ProductDetail() {
   }
   return (
     <div className="space-y-4">
-      <Link to="/stock" className="text-sm text-primary">← Stock</Link>
+      <button type="button" onClick={goBack} className="text-sm text-primary">← Back</button>
       <div className="rounded-xl border bg-card p-4 sm:p-6">
         <h1 className="text-2xl font-bold">{p.models?.brand} {p.models?.model}</h1>
         <p className="text-muted-foreground">{p.storage} · {p.color} · {p.condition}{batteryText(p.battery_health, extra?.specs) ? ` · Battery ${batteryText(p.battery_health, extra?.specs)}` : ""} · {yen(p.selling_price)}</p>
