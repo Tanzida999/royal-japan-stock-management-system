@@ -101,7 +101,9 @@ function Payment() {
   }
   if (!issue && online && cod && !fee) issue = 'Pick the COD shipping fee';
   if (!issue && payments.some((p) => p.method === 'Card' && !p.card)) issue = 'Credit card: pick the card machine (SMBC or KPay)';
-  const askSource = Boolean(sources?.available && sources.list.length);
+  // "How did the customer find us?" is turned off on the payment page (owner, 2026-12-16): set SALE_SOURCE_ON to true to bring it back.
+  const SALE_SOURCE_ON = false;
+  const askSource = SALE_SOURCE_ON && Boolean(sources?.available && sources.list.length);
   if (!issue && askSource) issue = sourceIssue(source, sources!.list, lines.filter((l) => l.kind === 'phone').map((l) => l.id)) ?? '';
   // EMS numbers are usually EA123456789JP, but receipts from other post offices / countries differ: only block clearly broken input
   if (!issue && ems && tracking.trim() && !/^[A-Z0-9-]{8,40}$/.test(tracking.replace(/\s/g, '').toUpperCase())) issue = 'Check the EMS number (letters and numbers only, from the EMS receipt)';

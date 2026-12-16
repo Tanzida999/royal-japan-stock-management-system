@@ -158,6 +158,9 @@
 /* Netlify shows a "Powered by Netlify" badge at the bottom of the screen: leave room so the last buttons (e.g. Save all) can scroll above it */
 @media screen {
   body { padding-bottom: 96px; }
+  /* the fixed footer of New Sale / Payment etc. (Pay, Hold, Complete sale): keep its buttons ABOVE the Netlify badge,
+     the badge sits in the empty strip under them (staff couldn't tap the button, 2026-12-16) */
+  .register-footer { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
   /* never let the whole page scroll sideways */
   main { overflow-x: clip; }
 }
