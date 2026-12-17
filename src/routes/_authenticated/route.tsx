@@ -5,7 +5,7 @@ import { meQuery } from "@/lib/app";
 import { logEvent, shouldEndSession } from "@/lib/audit";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Boxes, ChevronDown, House, Menu, PackagePlus, Smartphone, ShoppingCart, X } from "lucide-react";
+import { ArrowUp, Boxes, ChevronDown, House, Menu, PackagePlus, Smartphone, ShoppingCart, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ShopSelect } from "@/components/ShopSelect";
 import { AttendanceTracker } from "@/components/AttendanceTracker";
@@ -29,6 +29,20 @@ function Layout() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: s => s.location.pathname });
   const [menuOpen, setMenuOpen] = useState(false);
+  // phones: the menu bar stays on screen; after scrolling down the top row (logo, shop, account) folds away
+  // so only the tabs remain, and a "Top" button appears (long lists like Sales History had no way out at the bottom)
+  const [scrolled, setScrolled] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setScrolled(window.scrollY)); };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+  }, []);
+  // fold at 140 px, unfold only near the top again (40 px) so short pages don't flicker
+  const [folded, setFolded] = useState(false);
+  useEffect(() => { setFolded((f) => (f ? scrolled > 40 : scrolled > 140)); }, [scrolled]);
+  const compact = folded && !menuOpen;
 
   useEffect(() => { setMenuOpen(false); }, [pathname]);
   // phones show tables as cards: give every cell the name of its column (read by styles.css)
@@ -102,8 +116,8 @@ function Layout() {
 
   return (
     <div className="app-layout min-h-screen bg-background">
-      <header className="no-print border-b bg-card">
-        <div className="app-container grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-3 sm:gap-4">
+      <header className="no-print z-40 border-b bg-card max-sm:sticky max-sm:top-0 max-sm:shadow-sm">
+        <div className={`app-container grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-3 sm:gap-4 ${compact ? "max-sm:hidden" : ""}`}>
           <div className="flex min-w-0 items-center gap-2 sm:gap-4">
             <Link to="/home" className="flex shrink-0 items-center gap-2 font-bold text-primary" aria-label="Royal Japan Home">
               <Smartphone className="size-6 shrink-0" aria-hidden="true" />
@@ -170,7 +184,7 @@ function Layout() {
             </Button>
           </div>
           {menuOpen && (
-            <div id="app-navigation" className="app-container grid gap-4 border-t py-3 sm:grid-cols-2 lg:hidden">
+            <div id="app-navigation" className="app-container grid max-h-[70dvh] gap-4 overflow-y-auto overscroll-contain border-t py-3 sm:grid-cols-2 lg:hidden">
               {groups.map((g) => (
                 <div key={g.label}>
                   <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.label}</p>
@@ -189,6 +203,12 @@ function Layout() {
       <main className="app-container min-w-0 py-4 sm:py-6">
         <Outlet />
       </main>
+      {scrolled > 600 && (
+        <button type="button" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="no-print fixed bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] left-3 z-30 flex items-center gap-1 rounded-full border bg-card px-4 py-2.5 text-sm font-semibold shadow-lg sm:hidden">
+          <ArrowUp className="size-4" />Top
+        </button>
+      )}
     </div>
   );
 }
