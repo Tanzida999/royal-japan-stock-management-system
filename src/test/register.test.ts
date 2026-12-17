@@ -10,3 +10,12 @@ describe('register rules',()=>{
  it('lets owner managers discount within subtotal',()=>{expect(registerTotals([phone],1100,true,0).total).toBe(0);expect(()=>registerTotals([phone],1101,true)).toThrow();});
  it('supports split payments and returns cash change',()=>{expect(tenderTotals(1100,[{method:'Card',amount:600},{method:'Cash',amount:1000}])).toEqual({received:1600,change:500});expect(()=>tenderTotals(1100,[{method:'Card',amount:1200}])).toThrow();expect(()=>tenderTotals(1100,[{method:'Cash',amount:1000}])).toThrow();});
 });
+import { staffPriceFloor } from '@/lib/register-rules';
+describe('staff price floor', () => {
+  const base = { id: 'x', name: 'iPhone', quantity: 1, discount: 0, added: '', stock: 1 } as const;
+  it('uses the shop price for phones and accessories, none for custom items', () => {
+    expect(staffPriceFloor({ ...base, kind: 'phone', price: 250000, list: 248000 })).toBe(248000);
+    expect(staffPriceFloor({ ...base, kind: 'accessory', price: 1200 })).toBe(1200);
+    expect(staffPriceFloor({ ...base, kind: 'custom', price: 500 })).toBe(0);
+  });
+});

@@ -1,4 +1,4 @@
-export type RegisterLine = { id: string; kind: 'phone' | 'accessory' | 'custom'; name: string; price: number; quantity: number; discount: number; added: string; stock: number; detail?: string; imei?: string; carrier?: string | null; tracking?: string | null };
+export type RegisterLine = { id: string; kind: 'phone' | 'accessory' | 'custom'; name: string; price: number; quantity: number; discount: number; added: string; stock: number; detail?: string; imei?: string; carrier?: string | null; tracking?: string | null; /** shop's selling price when added; staff may raise the price but not go below it (discount button instead) */ list?: number };
 /** card = which card terminal (SMBC / KPay) for method Card; saved inside receipts.payment_breakdown. */
 export type Tender = { method: 'Cash' | 'Card' | 'PayPay' | 'Bank' | 'COD'; amount: number; card?: string };
 export function inclusiveTax(total: number) { return Math.floor(total * 10 / 110); }
@@ -8,6 +8,8 @@ export function discountAmount(base: number, value: number, percent: boolean) {
   if (!Number.isSafeInteger(amount) || amount > base) throw new Error('Discount exceeds item amount');
   return amount;
 }
+/** Staff (not owner/manager) may only raise a phone/accessory price; lowering is done with a discount. */
+export function staffPriceFloor(line: RegisterLine) { return line.kind === 'custom' ? 0 : line.list ?? line.price; }
 export function registerTotals(lines: RegisterLine[], orderDiscount: number, privileged = true, staffLimit = 0) {
   let subtotal = 0, lineDiscount = 0, count = 0;
   for (const line of lines) {
