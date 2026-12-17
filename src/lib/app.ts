@@ -15,7 +15,12 @@ export type Me = {
   id: string;
   email: string;
   name: string;
+  /** shop they work in now (switched shop, else home shop) */
   shop_id: string | null;
+  /** home shop set by the owner */
+  home_shop_id: string | null;
+  /** every shop they may switch to (home first) */
+  shop_ids: string[];
   role: "owner" | "staff" | null;
   manager: boolean;
   disabled: boolean;
@@ -27,16 +32,25 @@ export const meQuery = queryOptions({
   queryFn: async (): Promise<Me | null> => {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return null;
-    const [{ data: p }, { data: r }] = await Promise.all([
-      supabase.from("profiles").select("name, shop_id, disabled, staff_code").eq("id", u.user.id).maybeSingle(),
+    const sb = supabase as unknown as SupabaseClient; // active_shop_id / staff_shops are newer than the generated types
+    const [{ data: p }, { data: r }, { data: ss }] = await Promise.all([
+      sb.from("profiles").select("name, shop_id, active_shop_id, disabled, staff_code").eq("id", u.user.id).maybeSingle()
+        // database not updated yet (no active_shop_id): read the old columns
+        .then(async (res) => res.error ? await sb.from("profiles").select("name, shop_id, disabled, staff_code").eq("id", u.user.id).maybeSingle() : res),
       supabase.from("user_roles").select("role").eq("user_id", u.user.id),
-    ]);
+      sb.from("staff_shops").select("shop_id").eq("staff_id", u.user.id),
+    ]) as [{ data: { name: string; shop_id: string | null; active_shop_id?: string | null; disabled: boolean; staff_code: string } | null }, { data: { role: string }[] | null }, { data: { shop_id: string }[] | null }];
+    const home = p?.shop_id ?? null;
+    const shopIds = [...new Set([home, ...(ss ?? []).map((x) => x.shop_id)].filter((x): x is string => Boolean(x)))];
+    const active = p?.active_shop_id ?? null;
     const roles = (r ?? []).map((x) => x.role);
     return {
       id: u.user.id,
       email: u.user.email ?? "",
       name: p?.name ?? u.user.email ?? "",
-      shop_id: p?.shop_id ?? null,
+      shop_id: active && shopIds.includes(active) ? active : home,
+      home_shop_id: home,
+      shop_ids: shopIds,
       role: roles.includes("owner") ? "owner" : (roles.includes("staff") || roles.includes("manager")) ? "staff" : null,
       manager: roles.includes("manager"),
       disabled: p?.disabled ?? false,

@@ -19,7 +19,7 @@ import { LoggedInStaff } from "@/components/LoggedInStaff";
 import { validateBulkRows, type BulkRow, SUPPLIER_PAYMENTS } from "@/lib/bulk";
 import { PhotoPicker, type PickedPhoto } from "@/components/PhotoPicker";
 import { TrackingFields } from "@/components/TrackingEditor";
-import { EMS_NUMBER, photoProblem } from "@/lib/product-extras";
+import { photoProblem } from "@/lib/product-extras";
 import { uploadProductPhotos } from "@/lib/product-photos";
 import { SupplierSelect } from "@/components/SupplierSelect";
 import { activeSuppliersQuery, supplierProblem } from "@/lib/supplier-directory";
@@ -334,7 +334,8 @@ function AddProduct() {
   function trackingOk() {
     if (tracking.trim() && !carrier) return "Pick a carrier for the tracking number";
     if (tracking.trim() && !/^[A-Za-z0-9-]{4,40}$/.test(tracking.replace(/\s/g, ""))) return "Tracking number looks wrong";
-    if (carrier === "EMS" && tracking.trim() && !EMS_NUMBER.test(tracking.replace(/\s/g, "").toUpperCase())) return "EMS number looks wrong (2 letters, 9 digits, JP — e.g. EA123456789JP)";
+    // EMS: usually EA123456789JP, but only block clearly broken input (same rule as New Sale)
+    if (carrier === "EMS" && tracking.trim() && !/^[A-Z0-9-]{8,40}$/.test(tracking.replace(/\s/g, "").toUpperCase())) return "Check the EMS number (letters and numbers only, from the EMS label)";
     return "";
   }
 
@@ -614,7 +615,7 @@ function AddProduct() {
         </Field>
       )}
       <Field label="Shipping (optional)">
-        <TrackingFields noEms carrier={carrier} number={tracking} onCarrier={setCarrier} onNumber={setTracking} />
+        <TrackingFields carrier={carrier} number={tracking} onCarrier={setCarrier} onNumber={setTracking} />
       </Field>
       <div className="space-y-2 rounded-md border p-3 sm:col-span-2">
         <Label htmlFor="invoice-file">Supplier invoice (optional — photo or PDF)</Label>

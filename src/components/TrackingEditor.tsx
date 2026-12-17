@@ -39,7 +39,7 @@ export function TrackingFields({ carrier, number, onCarrier, onNumber, noEms }: 
           className={ems ? "font-mono uppercase" : undefined} onChange={(e) => onNumber(ems ? e.target.value.toUpperCase().replace(/\s/g, "") : e.target.value)} />
       </div>
       {auto && carrier && <p className="text-xs text-muted-foreground">Carrier picked from the number{carrier === "Other" ? " (Track finds it automatically)" : ""} — change it above if it is wrong.</p>}
-      {ems && n && !EMS_NUMBER.test(n) && <p className="text-xs font-semibold text-amber-700">An EMS number is 2 letters, 9 digits, then JP (e.g. EA123456789JP). Check the label.</p>}
+      {ems && n && !EMS_NUMBER.test(n) && <p className="text-xs font-semibold text-amber-700">An EMS number is usually 2 letters, 9 digits, then JP (e.g. EA123456789JP). Check the label — you can still save.</p>}
       {ems && !n && <p className="text-xs text-muted-foreground">Type the number on the EMS label (e.g. EA123456789JP).</p>}
     </div>
   );

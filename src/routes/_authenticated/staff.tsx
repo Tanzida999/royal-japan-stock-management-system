@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/staff")({
 });
 
 type Role = "owner" | "manager" | "staff";
-type StaffRow = { id: string; name: string; email: string | null; staff_code: string; shop_id: string | null; disabled: boolean; role: Role | "—"; employment_type?: string };
+type StaffRow = { id: string; name: string; email: string | null; staff_code: string; shop_id: string | null; disabled: boolean; role: Role | "—"; employment_type?: string; extra_shops: string[] };
 
 function StaffPage() {
   const qc = useQueryClient();
@@ -42,18 +42,22 @@ function StaffPage() {
   const { data: staff = [] } = useQuery({
     queryKey: ["staff"],
     queryFn: async (): Promise<StaffRow[]> => {
-      const [p, r, t] = await Promise.all([
+      const [p, r, t, ss] = await Promise.all([
         supabase.from("profiles").select("id, name, email, staff_code, shop_id, disabled").order("staff_code"),
         supabase.from("user_roles").select("user_id, role"),
         db.rpc("staff_names"),
+        db.from("staff_shops").select("staff_id, shop_id"),
       ]);
+      // shops each person may switch to (besides the home shop)
+      const extra = new Map<string, string[]>();
+      for (const x of (ss.data ?? []) as { staff_id: string; shop_id: string }[]) extra.set(x.staff_id, [...(extra.get(x.staff_id) ?? []), x.shop_id]);
       const types = new Map(((t.data ?? []) as { id: string; employment_type?: string }[]).map((x) => [x.id, x.employment_type ?? "full_time"]));
       if (p.error) throw p.error;
       const roles = new Map<string, string[]>();
       for (const x of r.data ?? []) roles.set(x.user_id, [...(roles.get(x.user_id) ?? []), x.role]);
       return p.data.map((x) => {
         const rs = roles.get(x.id) ?? [];
-        return { ...x, employment_type: types.get(x.id) ?? "full_time", role: rs.includes("owner") ? "owner" : rs.includes("manager") ? "manager" : rs.includes("staff") ? "staff" : "—" };
+        return { ...x, extra_shops: (extra.get(x.id) ?? []).filter((id) => id !== x.shop_id), employment_type: types.get(x.id) ?? "full_time", role: rs.includes("owner") ? "owner" : rs.includes("manager") ? "manager" : rs.includes("staff") ? "staff" : "—" };
       });
     },
   });
@@ -70,13 +74,13 @@ function StaffPage() {
   const [card, setCard] = useState<StaffRow | null>(null);
   const [find, setFind] = useState("");
   const fq = find.trim().toLowerCase();
-  const shown = !fq ? staff : staff.filter((s) => [s.name, s.staff_code, s.email, s.role, s.employment_type === "part_time" ? "part time" : "full time", shopName(s.shop_id)].join(" ").toLowerCase().includes(fq));
-  type Edit = { id: string; name: string; email: string; staff_code: string; shop_id: string; role: Role; employment_type: string };
+  const shown = !fq ? staff : staff.filter((s) => [s.name, s.staff_code, s.email, s.role, s.employment_type === "part_time" ? "part time" : "full time", shopName(s.shop_id), ...s.extra_shops.map(shopName)].join(" ").toLowerCase().includes(fq));
+  type Edit = { id: string; name: string; email: string; staff_code: string; shop_id: string; role: Role; employment_type: string; extra_shops: string[] };
   const [edit, setEdit] = useState<Edit | null>(null);
   const [editOrig, setEditOrig] = useState<Edit | null>(null);
   const [editMsg, setEditMsg] = useState("");
   function openEdit(s: StaffRow) {
-    const e: Edit = { id: s.id, name: s.name, email: s.email ?? "", staff_code: s.staff_code, shop_id: s.shop_id ?? shops[0]?.id ?? "", role: s.role === "—" ? "staff" : s.role, employment_type: s.employment_type ?? "full_time" };
+    const e: Edit = { id: s.id, name: s.name, email: s.email ?? "", staff_code: s.staff_code, shop_id: s.shop_id ?? shops[0]?.id ?? "", role: s.role === "—" ? "staff" : s.role, employment_type: s.employment_type ?? "full_time", extra_shops: s.extra_shops };
     setEdit(e); setEditOrig(e); setEditMsg("");
   }
   async function saveEdit(ev: React.FormEvent) {
@@ -93,6 +97,12 @@ function StaffPage() {
       await update({ data: { id: edit.id, shop_id: edit.shop_id, role: edit.role, name: edit.name.trim(), email: edit.email.trim(), staff_code: code } });
       if (edit.employment_type !== editOrig.employment_type) {
         const { error } = await db.rpc("set_employment_type", { _staff_id: edit.id, _type: edit.employment_type });
+        if (error) throw error;
+      }
+      // shops they can switch between (home shop is always included by the database)
+      const extras = edit.extra_shops.filter((id) => id !== edit.shop_id);
+      if ([...extras].sort().join() !== editOrig.extra_shops.filter((id) => id !== edit.shop_id).sort().join() || edit.shop_id !== editOrig.shop_id) {
+        const { error } = await db.rpc("set_staff_shops", { _staff: edit.id, _shops: extras });
         if (error) throw error;
       }
       setNotice(`Saved ${edit.name.trim()}${code !== editOrig.staff_code ? ". The staff code changed, so print a new ID card." : ""}`);
@@ -123,7 +133,7 @@ function StaffPage() {
       const s = await invite({ data: { name, email, role, shop_id: shopId, staff_code: staffCode } });
       if (newType !== "full_time") await db.rpc("set_employment_type", { _staff_id: s.id, _type: newType });
       setName(""); setEmail(""); setCode(""); setNewType("full_time");
-      setCard({ ...s, email, disabled: false, employment_type: newType });
+      setCard({ ...s, email, disabled: false, employment_type: newType, extra_shops: [] });
     });
   }
 
@@ -211,7 +221,7 @@ function StaffPage() {
               <F label="Name"><Input autoFocus value={edit.name} maxLength={100} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></F>
               <F label="Sign-in email"><Input type="email" value={edit.email} onChange={(e) => setEdit({ ...edit, email: e.target.value })} /></F>
               <F label="Staff code"><Input className="font-mono" value={edit.staff_code} maxLength={20} onChange={(e) => setEdit({ ...edit, staff_code: e.target.value.toUpperCase() })} /></F>
-              <F label="Shop">
+              <F label="Home shop">
                 <select className="field" value={edit.shop_id} onChange={(e) => setEdit({ ...edit, shop_id: e.target.value })}>
                   {shops.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
                 </select>
@@ -227,6 +237,23 @@ function StaffPage() {
                 </select>
               </F>
             </div>
+            {edit.role !== "owner" && (
+              <fieldset className="space-y-2 rounded-lg border p-3">
+                <legend className="px-1 text-sm font-semibold">Also works at (can switch shop)</legend>
+                <div className="flex flex-wrap gap-2">
+                  {shops.filter((x) => x.id !== edit.shop_id).map((x) => {
+                    const on = edit.extra_shops.includes(x.id);
+                    return (
+                      <label key={x.id} className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${on ? "border-primary bg-primary/10 font-semibold" : ""}`}>
+                        <input type="checkbox" checked={on} onChange={(e) => setEdit({ ...edit, extra_shops: e.target.checked ? [...edit.extra_shops, x.id] : edit.extra_shops.filter((id) => id !== x.id) })} />
+                        {x.name}
+                      </label>
+                    );
+                  })}
+                </div>
+                <p className="text-xs text-muted-foreground">They switch with the shop name at the top of the app. Clocking in also switches them to that shop. One shop per day for attendance.</p>
+              </fieldset>
+            )}
             {edit.email.trim().toLowerCase() !== editOrig.email.toLowerCase() && <p className="text-xs text-muted-foreground">They will sign in with the new email. Their password stays the same.</p>}
             {normalizeStaffCode(edit.staff_code) !== editOrig.staff_code && <p className="text-xs text-muted-foreground">A new staff code means their old ID card barcode stops working. Print a new card after saving.</p>}
             <p className="text-xs text-muted-foreground">Old receipts keep the name and code they were printed with.</p>
@@ -253,7 +280,7 @@ function StaffPage() {
               <tr key={s.id} className={`border-t ${s.disabled ? "opacity-60" : ""}`}>
                 <td className="p-2 font-mono">{s.staff_code}</td>
                 <td className="p-2">{s.name}<div className="text-xs text-muted-foreground">{s.email}</div></td>
-                <td className="p-2">{s.role}</td><td className="p-2"><TypeSelect s={s} /></td><td className="p-2">{shopName(s.shop_id)}</td>
+                <td className="p-2">{s.role}</td><td className="p-2"><TypeSelect s={s} /></td><td className="p-2">{shopName(s.shop_id)}{s.extra_shops.length > 0 && <span className="block text-xs text-muted-foreground">+ {s.extra_shops.map(shopName).join(", ")}</span>}</td>
                 <td className="p-2">{s.disabled ? <span className="font-semibold text-destructive">Disabled</span> : "Active"}</td>
                 <td className="p-2">
                   <div className="flex flex-wrap gap-1">

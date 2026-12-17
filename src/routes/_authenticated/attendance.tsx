@@ -56,6 +56,8 @@ function Attendance() {
       });
       if (e) throw new Error(e.message);
       qc.setQueryData(["my-attendance"], data);
+      // clock-in also switches the app to that shop
+      if (kind === "clock_in") await qc.invalidateQueries();
     } catch (e) {
       const m = friendlyError(e);
       setError(otherPhone && /cancel|timed out|NotAllowed/i.test(m)
@@ -104,6 +106,11 @@ function Attendance() {
         </div>
       ) : (
         <div className="space-y-3">
+          {att?.day_shop_id && (
+            <p className="flex items-start gap-2 rounded-lg border border-primary/40 bg-primary/5 p-3 text-sm"><MapPin className="mt-0.5 size-4 shrink-0" />
+              <span>Today you work at <strong>{shopName(att.day_shop_id)}</strong>. {state === "off" ? "Clock in again only at this shop (one shop per day)." : "Clock out at this shop."}</span>
+            </p>
+          )}
           {state === "off" && (
             <Button className="h-20 w-full text-xl" disabled={busy !== ""} onClick={() => void punch("clock_in")}><LogIn className="size-6" /> {busy === "clock_in" ? "Checking…" : "Clock in"}</Button>
           )}

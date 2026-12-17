@@ -2,7 +2,7 @@ import { db } from "@/lib/catalog";
 
 export type AttState = "off" | "in" | "out";
 export type AttEvent = { kind: "clock_in" | "out_start" | "out_end" | "clock_out"; at: string; reason: string; shop_id: string | null; in_fence: boolean | null; distance_m: number | null; manual: boolean };
-export type MyAttendance = { state: AttState; since: string | null; shop_id: string | null; trip_id: string | null; devices: string[]; today: AttEvent[] };
+export type MyAttendance = { state: AttState; since: string | null; shop_id: string | null; trip_id: string | null; devices: string[]; today: AttEvent[]; /** shop of today's first clock-in (one shop per day) */ day_shop_id?: string | null };
 
 export const OUT_REASONS = ["Delivery", "Buying stock", "Bank / post office", "Customer visit", "Other shop", "Lunch outside", "Other"];
 

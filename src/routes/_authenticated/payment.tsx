@@ -124,7 +124,11 @@ function Payment() {
   useEffect(() => {
     if (!online || tracking) return;
     const withTracking = lines.find((l) => l.tracking);
-    if (withTracking) { setCarrierManual(Boolean(withTracking.carrier)); setCarrier(withTracking.carrier ?? ''); setTracking(withTracking.tracking ?? ''); }
+    if (withTracking) {
+      setCarrierManual(Boolean(withTracking.carrier)); setCarrier(withTracking.carrier ?? ''); setTracking(withTracking.tracking ?? '');
+      // EMS number entered in Add Product → this is an EMS (international) sale
+      if (withTracking.carrier === 'EMS') { setPlatform(EMS_PLATFORM); setCod(false); setFee(0); }
+    }
   }, [online]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // COD: the courier collects everything, so payment = COD for the full amount
