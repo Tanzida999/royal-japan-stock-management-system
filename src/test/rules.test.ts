@@ -71,7 +71,7 @@ describe("tracking links", () => {
     expect(trackingUrl("Japan Post", "1234 5678")).toContain("requestNo1=12345678");
     expect(trackingUrl("Yamato", "123456")).toContain("kuronekoyamato.co.jp");
     expect(trackingUrl("Sagawa", "123456")).toContain("okurijoNo=123456");
-    expect(trackingUrl("Other", "123456")).toBeNull();
+    expect(trackingUrl("Other", "123456")).toContain("17track"); // unknown carrier → 17track finds it
   });
 });
 

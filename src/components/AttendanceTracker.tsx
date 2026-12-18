@@ -18,25 +18,22 @@ export function AttendanceTracker() {
 
   useEffect(() => {
     if (!onDuty || typeof navigator === "undefined" || !navigator.geolocation) return;
-    let watch: number | null = null;
     const send = (pos: GeolocationPosition) => {
-      if (Date.now() - last.current < EVERY_MS) return;
+      if (Date.now() - last.current < EVERY_MS - 5_000) return;
       last.current = Date.now();
       void db.rpc("attendance_track", { _lat: pos.coords.latitude, _lng: pos.coords.longitude, _accuracy: pos.coords.accuracy });
     };
-    const start = () => {
-      if (watch != null || document.visibilityState !== "visible") return;
-      watch = navigator.geolocation.watchPosition(send, () => undefined, { enableHighAccuracy: true, maximumAge: 60_000, timeout: 60_000 });
+    // One reading every 2 minutes while the app is visible. A constant high-accuracy watchPosition kept the GPS on
+    // all day, which heated phones and slowed the app (2026-12-18); the report only needs a point every 2 minutes.
+    const ask = () => {
+      if (document.visibilityState !== "visible") return;
+      navigator.geolocation.getCurrentPosition(send, () => undefined, { enableHighAccuracy: true, maximumAge: 60_000, timeout: 30_000 });
     };
-    const stop = () => { if (watch != null) navigator.geolocation.clearWatch(watch); watch = null; };
-    const onVis = () => (document.visibilityState === "visible" ? start() : stop());
-    start();
-    // watchPosition only fires when the phone moves; ask again on a timer so a staff member standing still is still recorded
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") navigator.geolocation.getCurrentPosition(send, () => undefined, { enableHighAccuracy: true, maximumAge: 60_000, timeout: 30_000 });
-    }, EVERY_MS);
+    ask();
+    const timer = window.setInterval(ask, EVERY_MS);
+    const onVis = () => { if (document.visibilityState === "visible") ask(); };
     document.addEventListener("visibilitychange", onVis);
-    return () => { stop(); window.clearInterval(timer); document.removeEventListener("visibilitychange", onVis); };
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", onVis); };
   }, [onDuty]);
 
   if (!onDuty) return null;

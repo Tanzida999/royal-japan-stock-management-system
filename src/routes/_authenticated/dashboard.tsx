@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { jstDate, meQuery, shopsQuery, yen } from "@/lib/app";
 import { buildAlerts } from "@/lib/alerts";
 import { paged } from "@/lib/register-data";
+import { fetchAllResult } from "@/lib/fetch-all";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => pageMeta("Owner Dashboard — Mobile Shop Manager", "Track shop stock, sales, profits and overdue transfer alerts."),
@@ -36,10 +37,11 @@ function Dashboard() {
     queryKey: ["dashboard"],
     queryFn: async () => {
       const [sales, products, costs, transfers, otherSales] = await Promise.all([
-        supabase.from("sales").select("receipt_no, product_id, sale_price, shop_id, created_at, returned_at").is("returned_at", null),
-        supabase.from("products").select("id, product_code, shop_id, current_shop_id, status, created_at, storage, carrier, tracking_number, models(brand, model)"),
-        supabase.from("product_costs").select("product_id, purchase_price"),
-        supabase.from("transfers").select("product_id, from_shop_id, to_shop_id, status, accepted_at, reject_reason"),
+        // all read in pages of 1000 (src/lib/fetch-all.ts): one request stops at 1000 rows
+        fetchAllResult((from, to) => supabase.from("sales").select("receipt_no, product_id, sale_price, shop_id, created_at, returned_at").is("returned_at", null).order("id").range(from, to)),
+        fetchAllResult((from, to) => supabase.from("products").select("id, product_code, shop_id, current_shop_id, status, created_at, storage, carrier, tracking_number, models(brand, model)").order("id").range(from, to)),
+        fetchAllResult((from, to) => supabase.from("product_costs").select("product_id, purchase_price").order("product_id").range(from, to)),
+        fetchAllResult((from, to) => supabase.from("transfers").select("product_id, from_shop_id, to_shop_id, status, accepted_at, reject_reason").order("id").range(from, to)),
         paged(async start => { const { data, error } = await supabase.from("pos_sale_lines").select("shop_id,sale_price,quantity,created_at").order("id").range(start,start+999); if(error)throw error; return data; }),
       ]);
       if (transfers.error) throw transfers.error;

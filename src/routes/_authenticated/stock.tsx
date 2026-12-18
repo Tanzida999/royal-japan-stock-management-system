@@ -17,6 +17,7 @@ import { PrintLabel, type LabelData, printLabels } from "@/components/PrintLabel
 import { RepairBox } from "@/components/ReturnsRepairs";
 import { StockToday } from "@/components/TodaySummary";
 import { SendToShop } from "@/components/SendToShop";
+import { fetchAll } from "@/lib/fetch-all";
 
 export const Route = createFileRoute("/_authenticated/stock")({
   head: () => pageMeta("Stock — Mobile Shop Manager", "View available and in-transit phone inventory at the current shop."),
@@ -40,15 +41,19 @@ function Stock() {
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["stock"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      // in pages of 1000 (src/lib/fetch-all.ts): one request stops at 1000 phones
+      const data = await fetchAll((from, to) => supabase
         .from("products")
         .select(PRODUCT_SELECT)
         .in("status", ["in_stock", "in_transit", "in_repair"])
-        .order("created_at", { ascending: false });
-      if (error) throw error;
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to));
       return data as unknown as ProductRow[];
     },
   });
+  // draw 100 phones at a time: hundreds of cards at once made phones lag; remembered so Back returns to the same place
+  const [shown, setShown] = useSessionState("stock.shown", 100);
   useKeepScroll("stock", !isLoading && rows.length > 0);
 
   const { data: bookings = {} } = useQuery(bookingsQuery);
@@ -72,8 +77,7 @@ function Stock() {
     queryKey: ["stock-costs"],
     enabled: isOwner,
     queryFn: async () => {
-      const { data, error } = await supabase.from("product_costs").select("product_id, purchase_price");
-      if (error) throw error;
+      const data = await fetchAll((from, to) => supabase.from("product_costs").select("product_id, purchase_price").order("product_id").range(from, to));
       return Object.fromEntries(data.map((c) => [c.product_id, c.purchase_price])) as Record<string, number>;
     },
   });
@@ -171,7 +175,7 @@ function Stock() {
             {!isLoading && filtered.length === 0 && (
               <tr><td className="p-4 text-muted-foreground" colSpan={10}>No phones in stock.</td></tr>
             )}
-            {filtered.map((r) => (
+            {filtered.slice(0, shown).map((r) => (
               <tr key={r.id} className="border-t">
                 <td className="p-2 font-mono">
                   <Link to="/product/$id" params={{ id: r.id }} className="text-primary underline-offset-2 hover:underline">{r.product_code}</Link>
@@ -209,6 +213,9 @@ function Stock() {
           </tbody>
         </table>
       </div>
+      {filtered.length > shown && (
+        <Button type="button" variant="outline" className="h-12 w-full" onClick={() => setShown(shown + 100)}>Show more ({filtered.length - shown} more phones)</Button>
+      )}
       {repair.length > 0 && (
         <div className="overflow-x-auto rounded-xl border-2 border-amber-500/40 bg-card">
           <div className="border-b bg-amber-50 p-2 text-sm font-semibold text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">In repair ({repair.length}) — cannot be sold until "Repair done"</div>

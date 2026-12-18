@@ -12,6 +12,7 @@ import { ProductPhotos } from "@/components/ProductPhotos";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { fetchAll } from "@/lib/fetch-all";
 
 export const Route = createFileRoute("/_authenticated/find")({
   head: () => pageMeta("Find in Other Shops — Mobile Shop Manager", "Find available phones at other shops and request transfers."),
@@ -39,8 +40,7 @@ function Find() {
     queryKey: ["find-products"],
     refetchInterval: 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from("products").select(PRODUCT_SELECT).eq("status", "in_stock").order("created_at", { ascending: false });
-      if (error) throw error;
+      const data = await fetchAll((from, to) => supabase.from("products").select(PRODUCT_SELECT).eq("status", "in_stock").order("created_at", { ascending: false }).order("id").range(from, to));
       return data as unknown as ProductRow[];
     },
   });

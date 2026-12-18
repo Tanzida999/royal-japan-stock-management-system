@@ -195,3 +195,11 @@
 - Owner rule: Credit card (SMBC/KPay) and PayPay (barcode/QR) pay 5% extra on the part paid that way; Cash, Bank and COD don't. Applies on the payment screen (in-store, online paid-already, EMS), EMS service and the exchange difference. Owner was told card/PayPay merchant contracts usually forbid surcharges and chose to add it anyway.
 - A Card/PayPay payment amount INCLUDES its fee and carries `fee` = amount − round(amount/1.05) (`withFees`, `withSurcharge`, `surchargeIn` in src/lib/register-rules.ts; tests in src/test/register.test.ts). complete_pos_sale checks each `fee`, adds it to the total and writes one receipt line "Credit card / PayPay fee (5%)" (items snapshot `card_fee: true` + pos_sale_lines custom). Payments without `fee` (older open app pages) pay no fee, so the DB change never breaks checkout.
 - Owner sale edits (owner_edit_sale / owner_set_payments) don't recompute the fee line; edit it like any other line.
+
+## Speed on phones + 1000-row limit (2026-12-18)
+- Supabase returns at most 1000 rows per request. Any list that can grow past that MUST be read in pages: `fetchAll` / `fetchAllResult` in src/lib/fetch-all.ts (or `paged` in register-data.ts) with a stable order ending in `.order("id")`. Paged now: models (modelsQuery), Stock products + costs, Sales History costs, Find in other shops, Dashboard sales/products/costs/transfers. (Models passed 1000 on 2026-12-16 and Sony/VAIO/Xiaomi/ZTE vanished from the picker.)
+- Layout scroll handler keeps only `folded` / `showTop` booleans (storing scrollY re-rendered the whole app every frame). Phone table labels: only unlabelled rows (`tr[data-labelled]`), childList only, phones only.
+- AttendanceTracker: one getCurrentPosition every 2 min while visible (no constant watchPosition — kept GPS on all day).
+- QueryClient default staleTime 30 s, retry 1 (src/router.tsx); pages needing live data keep their own refetchInterval.
+- Stock and Sales History draw 100 rows, then "Show more" (`stock.shown` / `sales.shown` session state).
+- RLS policies use `(SELECT auth.uid())`, `(SELECT has_role(...))`, `(SELECT my_shop_id())` so checks run once per query (migration 20261218100000, applied live). Write new policies the same way.

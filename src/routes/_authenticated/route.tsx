@@ -31,29 +31,41 @@ function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
   // phones: the menu bar stays on screen; after scrolling down the top row (logo, shop, account) folds away
   // so only the tabs remain, and a "Top" button appears (long lists like Sales History had no way out at the bottom)
-  const [scrolled, setScrolled] = useState(0);
-  useEffect(() => {
-    let raf = 0;
-    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setScrolled(window.scrollY)); };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
-  }, []);
+  // Only two yes/no values are kept, and React re-draws only when one of them flips — storing the scroll position itself
+  // re-drew the whole page on every frame while scrolling, which made phones lag (2026-12-18).
   // fold at 140 px, unfold only near the top again (40 px) so short pages don't flicker
   const [folded, setFolded] = useState(false);
-  useEffect(() => { setFolded((f) => (f ? scrolled > 40 : scrolled > 140)); }, [scrolled]);
+  const [showTop, setShowTop] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const y = window.scrollY;
+      setFolded((f) => (f ? y > 40 : y > 140));
+      setShowTop(y > 600);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(read); };
+    read();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, []);
   const compact = folded && !menuOpen;
 
   useEffect(() => { setMenuOpen(false); }, [pathname]);
-  // phones show tables as cards: give every cell the name of its column (read by styles.css)
+  // phones show tables as cards: give every cell the name of its column (read by styles.css).
+  // Only rows without labels are touched, and only when rows are added — re-scanning every table on any text change
+  // (e.g. a clock or a live total) made long lists slow on phones.
   useEffect(() => {
     const main = document.querySelector("main");
-    if (!main) return;
+    if (!main || !window.matchMedia("(max-width: 639px)").matches) return;
     let raf = 0;
     const label = () => {
+      raf = 0;
       main.querySelectorAll("table:not(.keep-table)").forEach((t) => {
+        const rows = t.querySelectorAll("tbody tr:not([data-labelled])");
+        if (!rows.length) return;
         const heads = [...t.querySelectorAll("thead th")].map((th) => (th.textContent ?? "").trim());
-        t.querySelectorAll("tbody tr").forEach((tr) => {
+        rows.forEach((tr) => {
           let i = 0;
           for (const td of [...tr.children]) {
             const span = Number(td.getAttribute("colspan") || 1);
@@ -61,13 +73,18 @@ function Layout() {
             if (td.getAttribute("data-label") !== l) td.setAttribute("data-label", l);
             i += span;
           }
+          tr.setAttribute("data-labelled", "");
         });
       });
     };
     label();
-    const mo = new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(label); });
-    mo.observe(main, { childList: true, subtree: true, characterData: true });
-    return () => { mo.disconnect(); cancelAnimationFrame(raf); };
+    const mo = new MutationObserver((list) => {
+      // a row whose cells changed gets its labels again
+      for (const m of list) if (m.target instanceof HTMLTableRowElement) m.target.removeAttribute("data-labelled");
+      if (!raf) raf = requestAnimationFrame(label);
+    });
+    mo.observe(main, { childList: true, subtree: true });
+    return () => { mo.disconnect(); if (raf) cancelAnimationFrame(raf); };
   }, []);
 
   useEffect(() => {
@@ -203,7 +220,7 @@ function Layout() {
       <main className="app-container min-w-0 py-4 sm:py-6">
         <Outlet />
       </main>
-      {scrolled > 600 && (
+      {showTop && (
         <button type="button" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           className="no-print fixed bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] left-3 z-30 flex items-center gap-1 rounded-full border bg-card px-4 py-2.5 text-sm font-semibold shadow-lg sm:hidden">
           <ArrowUp className="size-4" />Top

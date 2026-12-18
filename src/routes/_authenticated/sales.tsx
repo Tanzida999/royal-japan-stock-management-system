@@ -24,6 +24,7 @@ import { db, SHIPMENT_STATUSES } from "@/lib/catalog";
 import { TrackButton } from "@/components/TrackingEditor";
 import { ReturnSaleBox, type ReturnableSale } from "@/components/ReturnsRepairs";
 import { CameraScan } from "@/components/CameraScan";
+import { fetchAll } from "@/lib/fetch-all";
 
 export const Route = createFileRoute("/_authenticated/sales")({
   head: () => pageMeta("Sales History — Mobile Shop Manager", "Review shop sales and reprint complete customer receipts."),
@@ -115,6 +116,8 @@ function Sales() {
   });
 
   const { data: rows = [], isLoading, error: salesError } = useQuery(salesRowsQuery(me?.id ?? "", shop));
+  // draw 100 rows at a time: hundreds of cards at once made phones lag; remembered so Back returns to the same place
+  const [shown, setShown] = useSessionState("sales.shown", 100);
   useKeepScroll("sales", !isLoading && rows.length > 0);
   const { data: people = {} } = useQuery({
     queryKey: ["people"],
@@ -132,8 +135,7 @@ function Sales() {
     queryKey: ["stock-costs"],
     enabled: isOwner,
     queryFn: async () => {
-      const { data, error } = await supabase.from("product_costs").select("product_id, purchase_price");
-      if (error) throw error;
+      const data = await fetchAll((from, to) => supabase.from("product_costs").select("product_id, purchase_price").order("product_id").range(from, to));
       return Object.fromEntries(data.map((c) => [c.product_id, c.purchase_price])) as Record<string, number>;
     },
   });
@@ -391,7 +393,7 @@ function Sales() {
           <tbody>
             {isLoading && <tr><td className="p-4 text-muted-foreground" colSpan={10}>Loading…</td></tr>}
             {!isLoading && filtered.length === 0 && <tr><td className="p-4 text-muted-foreground" colSpan={10}>No sales.</td></tr>}
-            {filtered.map((r) => {
+            {filtered.slice(0, shown).map((r) => {
               const p = r.products;
               return (
                 <tr key={r.id} className="border-t">
@@ -441,6 +443,9 @@ function Sales() {
           </tbody>
         </table>
       </div>
+      {filtered.length > shown && (
+        <Button type="button" variant="outline" className="h-12 w-full" onClick={() => setShown(shown + 100)}>Show more ({filtered.length - shown} more)</Button>
+      )}
     </div>
   );
 }
