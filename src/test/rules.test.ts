@@ -97,3 +97,14 @@ describe("account security alerts", () => {
     expect(priceEdits([{ action: "update", table_name: "products", record_id: "p1", created_at: "2026-11-12T10:00:00Z", old_values: { selling_price: 50000, status: "in_stock" }, new_values: { selling_price: 50000, status: "sold" } }])).toEqual([]);
   });
 });
+
+describe('tracking number cleaning (Japanese keyboard)', () => {
+  it('turns full-width digits, dashes and spaces into a valid number', async () => {
+    const { cleanTracking } = await import('@/lib/product-extras');
+    expect(cleanTracking('１２３４－５６７８－９０１２')).toBe('1234-5678-9012');
+    expect(cleanTracking('1234ー5678ー9012')).toBe('1234-5678-9012');
+    expect(cleanTracking(' 4567 8901 2345 ')).toBe('456789012345');
+    expect(cleanTracking('ｅａ１２３４５６７８９ｊｐ')).toBe('EA123456789JP');
+    expect(cleanTracking('1234‐5678')).toBe('1234-5678');
+  });
+});

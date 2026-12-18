@@ -10,6 +10,7 @@ import { CameraScan } from "@/components/CameraScan";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { cleanTracking } from "@/lib/product-extras";
 
 const METHODS = [["Cash", "Cash"], ["Card:SMBC", "Credit card · SMBC"], ["Card:KPay", "Credit card · KPay"], ["PayPay", "PayPay"], ["Bank", "Bank"]] as const;
 export const EMS_SERVICE_PLATFORM = "EMS service";
@@ -45,7 +46,7 @@ export function EmsServiceDialog({ onClose }: { onClose: () => void }) {
   const [done, setDone] = useState<{ receipt_no: string; total: number } | null>(null);
   const [key] = useState(() => crypto.randomUUID());
 
-  const number = tracking.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const number = cleanTracking(tracking).replace(/-/g, "");
   const amount = Number(charge);
   // credit card / PayPay: the customer pays 5% more
   const surcharged = isSurcharged(method.startsWith("Card:") ? "Card" : method);
@@ -99,7 +100,7 @@ export function EmsServiceDialog({ onClose }: { onClose: () => void }) {
 
             <div className="space-y-1">
               <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">1 · EMS number <span className="font-normal text-muted-foreground">(optional — add it later in Sales History when you have it)</span></span>
-                <CameraScan label="Scan" title="Scan the EMS barcode" onScan={(c) => setTracking(c.toUpperCase().replace(/[^A-Z0-9]/g, ""))} />
+                <CameraScan label="Scan" title="Scan the EMS barcode" onScan={(c) => setTracking(cleanTracking(c).replace(/-/g, ""))} />
               </div>
               <Input aria-label="EMS number" className={`h-12 font-mono text-lg uppercase tracking-wider ${number && !numberOk ? "border-destructive" : looksEms ? "border-emerald-600" : ""}`} placeholder="EA123456789JP" maxLength={40} value={tracking} onChange={(e) => setTracking(e.target.value)} />
               {number && !looksEms && numberOk && <p className="text-xs text-amber-700">Usually 2 letters + 9 digits + JP — check it, but you can save.</p>}

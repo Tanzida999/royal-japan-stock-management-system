@@ -104,11 +104,12 @@ export function CameraScan({ onScan, accept, label = "Scan with camera", title, 
     <>
       <Button type="button" variant="outline" onClick={() => { setError(""); setSkipped(""); setStatus(""); last.current = { code: "", at: 0 }; setOpen(true); }}><Camera className="size-4" />{label}</Button>
       {open && (
-        <div role="dialog" aria-label="Scan barcode with camera" className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 p-4">
-          <div className="w-full max-w-lg space-y-3">
+        <div role="dialog" aria-label="Scan barcode with camera" className="fixed inset-0 z-50 flex justify-center overflow-y-auto overscroll-contain bg-background/95 p-4">
+          {/* scrolls on small phones so the buttons under the camera can always be reached */}
+          <div className="my-auto w-full max-w-lg space-y-3 pb-8">
             {title && <p className="text-center text-xl font-bold text-primary" aria-live="polite">{title}</p>}
             <div className="relative">
-              <video ref={video} muted playsInline autoPlay className="aspect-video w-full rounded-md bg-muted object-cover" />
+              <video ref={video} muted playsInline autoPlay className="aspect-video max-h-[45dvh] w-full rounded-md bg-muted object-cover" />
               <div className="pointer-events-none absolute inset-x-[10%] top-1/2 h-1/3 -translate-y-1/2 rounded-md border-2 border-primary" />
             </div>
             <p className="text-sm text-muted-foreground">Hold one barcode inside the box, 10–15 cm from the camera, and keep it still.</p>

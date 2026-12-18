@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CARRIERS, EMS_NUMBER, guessCarrier, rememberCarrier, trackingUrl } from "@/lib/product-extras";
+import { CARRIERS, cleanTracking, EMS_NUMBER, guessCarrier, rememberCarrier, trackingUrl } from "@/lib/product-extras";
 
 export function TrackButton({ carrier, number }: { carrier: string | null; number: string | null }) {
   const url = trackingUrl(carrier, number);
@@ -36,7 +36,7 @@ export function TrackingFields({ carrier, number, onCarrier, onNumber, noEms }: 
           {CARRIERS.filter((c) => !noEms || c !== "EMS").map((c) => <option key={c} value={c}>{c === "EMS" ? "EMS (international)" : c === "Japan Post" ? "JP Post (日本郵便)" : c}</option>)}
         </select>
         <Input aria-label="Tracking number" placeholder={ems ? "EMS number e.g. EA123456789JP" : "Tracking number"} value={number} maxLength={40}
-          className={ems ? "font-mono uppercase" : undefined} onChange={(e) => onNumber(ems ? e.target.value.toUpperCase().replace(/\s/g, "") : e.target.value)} />
+          className={ems ? "font-mono uppercase" : undefined} onChange={(e) => onNumber(cleanTracking(e.target.value))} />
       </div>
       {auto && carrier && <p className="text-xs text-muted-foreground">Carrier picked from the number{carrier === "Other" ? " (Track finds it automatically)" : ""} — change it above if it is wrong.</p>}
       {ems && n && !EMS_NUMBER.test(n) && <p className="text-xs font-semibold text-amber-700">An EMS number is usually 2 letters, 9 digits, then JP (e.g. EA123456789JP). Check the label — you can still save.</p>}

@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Wallet, CreditCard, QrCode, Landmark, Users, Store, Truck, PackageCheck, Plane } from 'lucide-react';
-import { EMS_NUMBER, guessCarrier, rememberCarrier } from '@/lib/product-extras';
+import { cleanTracking, EMS_NUMBER, guessCarrier, rememberCarrier } from '@/lib/product-extras';
 import { CameraScan } from '@/components/CameraScan';
 import { SaleSourceFields } from '@/components/SaleSourceFields';
 import { activeSaleSourcesQuery, emptySourceChoice, sourceIssue, sourcePayload, type SourceChoice } from '@/lib/sale-sources';
@@ -255,8 +255,8 @@ function Payment() {
                 <span className="flex items-center gap-2 text-sm font-semibold"><span className="grid size-5 place-items-center rounded-full bg-primary text-[11px] text-primary-foreground">1</span>EMS number <span className="font-normal text-muted-foreground">(scan or type it from the label — can be added later)</span></span>
                 <div className="flex gap-2">
                 <Input aria-label="EMS number" className={`h-12 flex-1 font-mono text-lg uppercase tracking-wider ${tracking && !EMS_NUMBER.test(tracking) ? 'border-amber-500' : tracking ? 'border-emerald-600' : ''}`} placeholder="EA123456789JP" maxLength={30} value={tracking}
-                  onChange={(e) => setTracking(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
-                  <CameraScan label="Scan" title="Scan the EMS barcode" onScan={(c) => setTracking(c.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
+                  onChange={(e) => setTracking(cleanTracking(e.target.value).replace(/-/g, ''))} />
+                  <CameraScan label="Scan" title="Scan the EMS barcode" onScan={(c) => setTracking(cleanTracking(c).replace(/-/g, ''))} />
                 </div>
                 {tracking && !EMS_NUMBER.test(tracking) && <span className="block text-xs font-semibold text-amber-700">Usually 2 letters + 9 digits + JP (e.g. EA123456789JP) — check it, but you can still save</span>}
                 {tracking && EMS_NUMBER.test(tracking) && <span className="block text-xs font-semibold text-emerald-700">✓ EMS number looks right</span>}
@@ -280,8 +280,8 @@ function Payment() {
               <p className="text-sm font-semibold">Tracking number <span className="font-normal text-muted-foreground">— type or scan; can also be added later</span></p>
               <div className="flex gap-2">
                 <Input aria-label="Tracking number" inputMode="text" className="h-12 flex-1 font-mono text-lg tracking-wide" placeholder="e.g. 1234-5678-9012" maxLength={40} value={tracking}
-                  onChange={(e) => { setTracking(e.target.value); }} />
-                <CameraScan label="Scan" title="Scan the tracking barcode" onScan={(c) => { setTracking(c); }} />
+                  onChange={(e) => { setTracking(cleanTracking(e.target.value)); }} />
+                <CameraScan label="Scan" title="Scan the tracking barcode" onScan={(c) => { setTracking(cleanTracking(c)); }} />
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 {CARRIER_CHIPS.map(([v, label]) => (

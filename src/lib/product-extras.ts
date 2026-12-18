@@ -55,3 +55,18 @@ export async function compressImage(file: File, max = 1600, quality = 0.8): Prom
   bmp.close();
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("Could not read image"))), "image/jpeg", quality));
 }
+
+/**
+ * Tidy a typed or scanned tracking number (2026-12-18: staff got "Tracking number looks wrong" for correct numbers):
+ * full-width ０-９/Ａ-Ｚ (Japanese keyboard) → normal, every dash form (－ ー ‐ – —) → "-", spaces and other marks removed,
+ * capital letters. Barcode start/stop letters stay (17track and the carriers accept them).
+ */
+export function cleanTracking(raw: string): string {
+  return (raw ?? "")
+    .replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    .replace(/[\u2010-\u2015\u2212\u30FC\uFF70]/g, "-")
+    .toUpperCase()
+    .replace(/[^A-Z0-9-]/g, "")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-|-$/g, "");
+}

@@ -28,6 +28,7 @@ import { readInvoiceText, parseInvoice, matchPrices, yenList, type InvoicePrices
 import { compressImage } from "@/lib/product-extras";
 import { ModelPicker, type PickerModel } from "@/components/ModelPicker";
 import { ImeiPhotoButton } from "@/components/ImeiPhotoButton";
+import { cleanTracking } from "@/lib/product-extras";
 
 type StockKey = { id: string; product_code: string; imei: string; imei2?: string | null; model_id: string; storage: string | null; color: string | null; shop_id: string; status: string };
 
@@ -333,7 +334,7 @@ function AddProduct() {
 
   function trackingOk() {
     if (tracking.trim() && !carrier) return "Pick a carrier for the tracking number";
-    if (tracking.trim() && !/^[A-Za-z0-9-]{4,40}$/.test(tracking.replace(/\s/g, ""))) return "Tracking number looks wrong";
+    if (tracking.trim() && !/^[A-Z0-9-]{4,40}$/.test(cleanTracking(tracking))) return "Tracking number looks too short — check it (4 to 40 letters/numbers)";
     // EMS: usually EA123456789JP, but only block clearly broken input (same rule as New Sale)
     if (carrier === "EMS" && tracking.trim() && !/^[A-Z0-9-]{8,40}$/.test(tracking.replace(/\s/g, "").toUpperCase())) return "Check the EMS number (letters and numbers only, from the EMS label)";
     return "";

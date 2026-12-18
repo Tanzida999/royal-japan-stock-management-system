@@ -6,6 +6,7 @@ import { CameraScan } from "@/components/CameraScan";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { cleanTracking } from "@/lib/product-extras";
 
 export type ShipmentEdit = { id: string; receipt_no: string; status: string; carrier: string | null; tracking_number: string | null; note: string | null };
 
@@ -21,7 +22,8 @@ export function UpdateShipment({ shipment, onClose, onSaved }: { shipment: Shipm
   const clean = tracking.toUpperCase().replace(/\s/g, "");
   const dirty = clean !== (shipment.tracking_number ?? "") || status !== shipment.status || carrier !== (shipment.carrier ?? "") || note !== (shipment.note ?? "");
 
-  function onNumber(v: string) {
+  function onNumber(raw: string) {
+    const v = cleanTracking(raw);
     setTracking(v);
     // a number on a parcel that was still "Preparing" means it has been handed over
     if (status === "preparing" && v.replace(/\D/g, "").length >= 10) setStatus("shipped");
@@ -42,7 +44,7 @@ export function UpdateShipment({ shipment, onClose, onSaved }: { shipment: Shipm
         <DialogTitle>Shipment {shipment.receipt_no}</DialogTitle>
         <div className="space-y-1 text-sm">
           <div className="flex items-center justify-between gap-2"><span className="font-semibold">Tracking number</span>
-            <CameraScan label="Scan" title="Scan the barcode on the label" onScan={(c) => onNumber(c.replace(/[^0-9A-Za-z-]/g, ""))} />
+            <CameraScan label="Scan" title="Scan the barcode on the label" onScan={(c) => onNumber(c)} />
           </div>
           <TrackingFields carrier={carrier} number={tracking} onCarrier={setCarrier} onNumber={onNumber} />
         </div>
