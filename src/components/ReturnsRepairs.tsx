@@ -1,4 +1,5 @@
 import { payLabel } from "@/lib/pos";
+import { isSurcharged, withFees, withSurcharge } from "@/lib/register-rules";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -58,6 +59,9 @@ export function ReturnSaleBox({ sale, shopId, onClose }: { sale: ReturnableSale;
   const credit = Number(refund) || 0;
   const agreed = Number(newPrice) || 0;
   const diff = agreed - credit;
+  // credit card / PayPay: the difference paid that way gets the 5% fee
+  const diffSurcharged = diff > 0 && isSurcharged(diffMethod.startsWith("Card:") ? "Card" : diffMethod);
+  const diffPay = diffSurcharged ? withSurcharge(diff) : diff;
 
   async function findNewPhone(raw: string) {
     const q = raw.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
@@ -86,9 +90,9 @@ export function ReturnSaleBox({ sale, shopId, onClose }: { sale: ReturnableSale;
     const r1 = await db.rpc("return_sale", { _sale_id: sale.id, _kind: "exchange", _reason: reason, _refund: credit, _method: "Cash", _shop: shopId || null });
     if (r1.error) { setBusy(false); return setMsg(r1.error.message); }
     // the credit was booked as a cash refund, so the new sale is paid with that cash plus the difference
-    const payments = diff > 0
-      ? (diffMethod === "Cash" ? [{ method: "Cash", amount: agreed }] : [{ method: "Cash", amount: credit }, diffMethod.startsWith("Card:") ? { method: "Card", card: diffMethod.slice(5), amount: diff } : { method: diffMethod, amount: diff }])
-      : [{ method: "Cash", amount: agreed }];
+    const payments = withFees(diff > 0
+      ? (diffMethod === "Cash" ? [{ method: "Cash", amount: agreed }] : [{ method: "Cash", amount: credit }, diffMethod.startsWith("Card:") ? { method: "Card", card: diffMethod.slice(5), amount: diffPay } : { method: diffMethod, amount: diffPay }])
+      : [{ method: "Cash", amount: agreed }]);
     const name = `${newPhone.models?.brand ?? ""} ${newPhone.models?.model ?? ""} ${newPhone.storage ?? ""}`.trim();
     const { data: r, error } = await db.rpc("complete_pos_sale", {
       _shop: shopId || newPhone.current_shop_id, _staff_code: me.staff_code,
@@ -131,7 +135,7 @@ export function ReturnSaleBox({ sale, shopId, onClose }: { sale: ReturnableSale;
       <div className="space-y-3 rounded-xl border-2 border-emerald-600/40 bg-emerald-50 p-4 text-sm dark:bg-emerald-950/30">
         <p className="font-semibold">✓ {sale.item} taken back. It is now in <strong>Stock → In repair</strong> with the reason "{reason}".</p>
         {kind === "exchange" && newReceipt
-          ? <p>New sale <strong>{newReceipt}</strong>: {newPhone ? `${newPhone.models?.brand} ${newPhone.models?.model}` : ""} for {yen(agreed)}. {diff > 0 ? <>Customer paid <strong>{yen(diff)}</strong> more ({diffMethod.startsWith("Card:") ? `Credit card · ${diffMethod.slice(5)}` : payLabel(diffMethod)}).</> : diff < 0 ? <>Give the customer <strong>{yen(-diff)}</strong> back in cash.</> : <>No money changes hands.</>}</p>
+          ? <p>New sale <strong>{newReceipt}</strong>: {newPhone ? `${newPhone.models?.brand} ${newPhone.models?.model}` : ""} for {yen(agreed)}. {diff > 0 ? <>Customer paid <strong>{yen(diffPay)}</strong> more{diffSurcharged ? ` (incl. 5% fee ${yen(diffPay - diff)})` : ""} ({diffMethod.startsWith("Card:") ? `Credit card · ${diffMethod.slice(5)}` : payLabel(diffMethod)}).</> : diff < 0 ? <>Give the customer <strong>{yen(-diff)}</strong> back in cash.</> : <>No money changes hands.</>}</p>
           : kind === "exchange"
           ? <p>Now sell the replacement phone in New Sale. The payment screen shows the credit of <strong>{yen(Number(refund) || 0)}</strong>: the customer pays only the difference.</p>
           : <p>Give the customer <strong>{yen(Number(refund) || 0)}</strong> ({method}). It is in today's close report under Refunds.</p>}
@@ -193,7 +197,7 @@ export function ReturnSaleBox({ sale, shopId, onClose }: { sale: ReturnableSale;
                 <Input inputMode="numeric" className="max-w-36 text-right" value={newPrice} onChange={(e) => setNewPrice(e.target.value.replace(/\D/g, ""))} />
               </label>
               <div className={`rounded-lg p-2 text-center text-base font-semibold ${diff > 0 ? "bg-primary/10" : diff < 0 ? "bg-amber-100 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200" : "bg-muted"}`}>
-                {diff > 0 ? `Customer pays ${yen(diff)} more` : diff < 0 ? `Give the customer ${yen(-diff)} back (cash)` : "Even exchange — no money"}
+                {diff > 0 ? `Customer pays ${yen(diffPay)} more${diffSurcharged ? ` (incl. 5% card/PayPay fee ${yen(diffPay - diff)})` : ""}` : diff < 0 ? `Give the customer ${yen(-diff)} back (cash)` : "Even exchange — no money"}
               </div>
               {diff > 0 && (
                 <div className="flex flex-wrap gap-1.5">

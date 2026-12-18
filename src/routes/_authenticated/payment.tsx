@@ -11,7 +11,7 @@ import { activeSaleSourcesQuery, emptySourceChoice, sourceIssue, sourcePayload, 
 const CARRIER_CHIPS = [['Japan Post', 'JP Post 日本郵便'], ['Yamato', 'Yamato ヤマト'], ['Sagawa', 'Sagawa 佐川'], ['Other', 'Other']] as const;
 import { readExchangeCredit, clearExchangeCredit } from '@/components/ReturnsRepairs';
 import { useRegister } from '@/lib/register-store';
-import { registerTotals, tenderTotals, type Tender } from '@/lib/register-rules';
+import { goodsPart, isSurcharged, registerTotals, SURCHARGE_PERCENT, surchargeIn, surchargeTotal, tenderTotals, withFees, withSurcharge, type Tender } from '@/lib/register-rules';
 import { registerQuery } from '@/lib/register-data';
 import { useCurrentShop } from '@/lib/shop-context';
 import { meQuery, yen } from '@/lib/app';
@@ -92,7 +92,11 @@ function Payment() {
   try {
     totals = registerTotals(lines, cart.discount, privileged, data?.settings?.staff_discount_percent ?? 0);
   } catch (e) { issue = e instanceof Error ? e.message : 'Invalid cart'; }
-  const grand = totals.total + shippingFee;
+  // goods + shipping, before the card/PayPay fee
+  const base = totals.total + shippingFee;
+  // credit card / PayPay pay 5% more on the part paid that way (owner 2026-12-18; COD, cash and bank don't)
+  const cardFee = online && cod ? 0 : surchargeTotal(payments);
+  const grand = base + cardFee;
   // exchange: the returned phone's price was booked as a cash refund; the customer pays only the difference
   const [exchange, setExchange] = useState(() => readExchangeCredit());
   let tender = { received: 0, change: 0 };
@@ -133,17 +137,17 @@ function Payment() {
 
   // COD: the courier collects everything, so payment = COD for the full amount
   useEffect(() => {
-    if (online && cod) setPayments([{ method: 'COD', amount: grand }]);
+    if (online && cod) setPayments([{ method: 'COD', amount: base }]);
     else setPayments((prev) => {
       const rest = prev.filter((p) => p.method !== 'COD');
       return rest.length ? rest : [{ method: 'Cash', amount: 0 }];
     });
-  }, [online, cod, grand]);
+  }, [online, cod, base]);
 
   function toggleMethod(m: Method) {
     setPayments((prev) => prev.some((p) => p.method === m)
       ? prev.filter((p) => p.method !== m)
-      : [...prev, { method: m, amount: Math.max(0, grand - prev.reduce((s, x) => s + x.amount, 0)) }]);
+      : [...prev, (() => { const rest = Math.max(0, base - prev.reduce((s, x) => s + goodsPart(x), 0)); return { method: m, amount: isSurcharged(m) ? withSurcharge(rest) : rest }; })()]);
   }
 
   async function pay() {
@@ -160,7 +164,7 @@ function Payment() {
       const args = {
         _shop: shopId, _staff_code: staff,
         _items: lines.map((l) => ({ id: l.id, kind: l.kind, name: l.name, price: l.price, quantity: l.quantity, discount: l.discount })),
-        _discount: cart.discount, _payments: payments,
+        _discount: cart.discount, _payments: withFees(payments),
         _customer: customer || null, _customer_name: name, _customer_phone: phone, _key: cart.key,
       };
       const missing = (x: { code?: string; message: string } | null) => Boolean(x && (x.code === 'PGRST202' || /function .*complete_pos_sale/i.test(x.message)));
@@ -206,7 +210,7 @@ function Payment() {
     >
       {!lines.length ? <p>No active order. <Link to="/sell" className="text-primary underline">New Sale</Link></p> : <>
         <div className="space-y-2 border-b py-5 text-center">
-          <p className="text-sm text-muted-foreground">Subtotal {yen(totals.subtotal)} · Discount −{yen(totals.discount)}{shippingFee > 0 && ` · Shipping +${yen(shippingFee)}`}</p>
+          <p className="text-sm text-muted-foreground">Subtotal {yen(totals.subtotal)} · Discount −{yen(totals.discount)}{shippingFee > 0 && ` · Shipping +${yen(shippingFee)}`}{cardFee > 0 && ` · Card/PayPay fee ${SURCHARGE_PERCENT}% +${yen(cardFee)}`}</p>
           <p className="text-5xl font-semibold">{yen(grand)}</p>
           <p className="text-sm text-muted-foreground">Incl. consumption tax {yen(Math.floor(grand * 10 / 110))} · 10%</p>
         </div>
@@ -351,6 +355,9 @@ function Payment() {
                 <Input aria-label={`${p.method} amount`} type="number" min={0} readOnly={p.method === 'COD'} className="h-14 max-w-52 text-right text-xl" value={p.amount || ''}
                   onChange={(e) => setPayments(payments.map((v) => v.method === p.method ? { ...v, amount: Number(e.target.value) } : v))} />
               </label>
+              {isSurcharged(p.method) && p.amount > 0 && (
+                <p className="text-right text-sm text-muted-foreground">incl. {SURCHARGE_PERCENT}% fee {yen(surchargeIn(p.amount))}</p>
+              )}
               {p.method === 'Card' && (
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm text-muted-foreground">Card machine:</span>

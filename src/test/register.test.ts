@@ -19,3 +19,20 @@ describe('staff price floor', () => {
     expect(staffPriceFloor({ ...base, kind: 'custom', price: 500 })).toBe(0);
   });
 });
+
+describe('credit card / PayPay 5% fee', () => {
+  it('adds 5% to the part paid by card or PayPay and finds it again from the amount', async () => {
+    const { withSurcharge, surchargeIn, surchargeTotal, goodsPart, withFees } = await import('@/lib/register-rules');
+    expect(withSurcharge(10000)).toBe(10500);
+    expect(surchargeIn(10500)).toBe(500);
+    // every goods amount round-trips (rounding never drifts by ¥1)
+    for (let b = 0; b <= 300000; b += 7) expect(withSurcharge(b) - surchargeIn(withSurcharge(b))).toBe(b);
+    // split: ¥50,000 cash + ¥50,000 of goods by card → card ¥52,500, fee ¥2,500
+    const pays = [{ method: 'Cash' as const, amount: 50000 }, { method: 'Card' as const, amount: withSurcharge(50000), card: 'SMBC' }];
+    expect(surchargeTotal(pays)).toBe(2500);
+    expect(goodsPart(pays[1]!)).toBe(50000);
+    expect(withFees(pays)).toEqual([{ method: 'Cash', amount: 50000 }, { method: 'Card', amount: 52500, card: 'SMBC', fee: 2500 }]);
+    expect(surchargeTotal([{ method: 'Bank', amount: 10000 }, { method: 'COD', amount: 10000 }])).toBe(0);
+    expect(surchargeTotal([{ method: 'PayPay', amount: 21000 }])).toBe(1000);
+  });
+});

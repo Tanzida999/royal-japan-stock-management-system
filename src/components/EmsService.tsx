@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Plane } from "lucide-react";
 import { db } from "@/lib/catalog";
 import { meQuery, yen } from "@/lib/app";
+import { isSurcharged, withFees, withSurcharge } from "@/lib/register-rules";
 import { useCurrentShop } from "@/lib/shop-context";
 import { CameraScan } from "@/components/CameraScan";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,9 @@ export function EmsServiceDialog({ onClose }: { onClose: () => void }) {
 
   const number = tracking.toUpperCase().replace(/[^A-Z0-9]/g, "");
   const amount = Number(charge);
+  // credit card / PayPay: the customer pays 5% more
+  const surcharged = isSurcharged(method.startsWith("Card:") ? "Card" : method);
+  const payAmount = surcharged && amount > 0 ? withSurcharge(amount) : amount;
   const numberOk = /^[A-Z0-9]{8,40}$/.test(number);
   const looksEms = /^[A-Z]{2}\d{9}[A-Z]{2}$/.test(number);
 
@@ -60,7 +64,7 @@ export function EmsServiceDialog({ onClose }: { onClose: () => void }) {
       const { data: r, error: e } = await db.rpc("complete_pos_sale", {
         _shop: shopId, _staff_code: me.staff_code,
         _items: [{ id: crypto.randomUUID(), kind: "custom", name: "EMS service", price: amount, quantity: 1, discount: 0 }],
-        _discount: 0, _payments: [method.startsWith("Card:") ? { method: "Card", card: method.slice(5), amount } : { method, amount }],
+        _discount: 0, _payments: withFees([method.startsWith("Card:") ? { method: "Card", card: method.slice(5), amount: payAmount } : { method, amount: payAmount }]),
         _customer: null, _customer_name: name.trim(), _customer_phone: phone.trim(), _key: key,
         _channel: "online",
         _shipping: { platform: EMS_SERVICE_PLATFORM, cod: false, fee: 0, carrier: "EMS", tracking_number: number || null, recipient_name: name.trim(), recipient_phone: phone.trim(), postal_code: "", address: address.trim() },
@@ -107,6 +111,7 @@ export function EmsServiceDialog({ onClose }: { onClose: () => void }) {
               <div className="flex flex-wrap gap-1.5">
                 {METHODS.map(([v, label]) => <Button key={v} type="button" size="sm" variant={method === v ? "default" : "outline"} onClick={() => setMethod(v)}>{label}</Button>)}
               </div>
+              {surcharged && amount > 0 && <p className="text-sm">+5% card/PayPay fee {yen(payAmount - amount)} · customer pays <strong>{yen(payAmount)}</strong></p>}
             </div>
 
             <details className="rounded-lg border px-3 py-2">
@@ -122,7 +127,7 @@ export function EmsServiceDialog({ onClose }: { onClose: () => void }) {
             {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
             <div className="sticky bottom-0 flex justify-end gap-2 bg-background pt-2">
               <Button variant="outline" disabled={busy} onClick={onClose}>Cancel</Button>
-              <Button disabled={busy || (Boolean(number) && !numberOk) || !(amount > 0)} onClick={() => void save()}>{busy ? "Saving…" : `Save EMS${amount > 0 ? ` · ${yen(amount)}` : ""}`}</Button>
+              <Button disabled={busy || (Boolean(number) && !numberOk) || !(amount > 0)} onClick={() => void save()}>{busy ? "Saving…" : `Save EMS${amount > 0 ? ` · ${yen(payAmount)}` : ""}`}</Button>
             </div>
           </div>
         )}
