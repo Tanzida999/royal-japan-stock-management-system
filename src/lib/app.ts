@@ -83,14 +83,22 @@ export const shopsQuery = queryOptions({
 
 export const modelsQuery = queryOptions({
   queryKey: ["models"],
+  // read in pages of 1000: Supabase returns at most 1000 rows per request, and there are more models than that
+  // (without paging, brands late in the alphabet — Sony, Xiaomi, ZTE … — vanished and new models could not be picked)
   queryFn: async () => {
-    const { data, error } = await supabase
-      .from("models")
-      .select("*")
-      .order("brand")
-      .order("sort");
-    if (error) throw error;
-    return data;
+    const rows = [];
+    for (let start = 0; ; start += 1000) {
+      const { data, error } = await supabase
+        .from("models")
+        .select("*")
+        .order("brand")
+        .order("sort")
+        .order("id")
+        .range(start, start + 999);
+      if (error) throw error;
+      rows.push(...data);
+      if (data.length < 1000) return rows;
+    }
   },
   staleTime: Infinity,
 });
